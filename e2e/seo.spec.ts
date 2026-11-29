@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { draftSlugs, publishedSlugs } from "./blog-posts";
+
 test("sitemap lists website pages but no app routes", async ({ request }) => {
   const response = await request.get("/sitemap.xml");
   expect(response.ok()).toBe(true);
@@ -11,8 +13,10 @@ test("sitemap lists website pages but no app routes", async ({ request }) => {
     expect(xml).not.toContain(path);
   }
   // Entwürfe erscheinen nicht.
-  expect(xml).not.toContain("hochzeitsvideos-ohne-qualitaetsverlust");
-  expect(xml).toContain("/blog/galerie-link-statt-dropbox</loc>");
+  for (const slug of draftSlugs) expect(xml).not.toContain(`/blog/${slug}<`);
+  for (const slug of publishedSlugs) {
+    expect(xml).toContain(`/blog/${slug}</loc>`);
+  }
 });
 
 test("robots.txt blocks app, api, galleries and login", async ({ request }) => {
@@ -146,11 +150,9 @@ test("audience pages: own title, canonical, links from home and sitemap", async 
   }
   // Drafts are never linked; the published post is.
   await page.goto("/fuer-videografen");
-  await expect(
-    page.locator(
-      'a[href="/blog/hochzeitsvideos-ohne-qualitaetsverlust-ausliefern"]',
-    ),
-  ).toHaveCount(0);
+  for (const slug of draftSlugs) {
+    await expect(page.locator(`a[href="/blog/${slug}"]`)).toHaveCount(0);
+  }
   await expect(
     page.locator('a[href="/blog/galerie-link-statt-dropbox"]'),
   ).toHaveCount(1);
