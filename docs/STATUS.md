@@ -159,6 +159,9 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ## Log
 
+### 2026-11-29 – Video-Beitrag live, Abhängigkeiten
+- Mitsch hat „USB-Stick oder online“ freigegeben (#131); E2E prüfen Blog-Entwürfe jetzt dynamisch (#132). Dependabot-PRs erledigt: Actions v6/v7, Minor/Patch-Gruppe, jsdom 31, `@types/node` 22 statt 26 (#133, Dependabot ignoriert Major von `@types/node`), TypeScript 6 + postgres 4 (#134). Nach dem nächsten Deploy `/api/health`, Login, Galerie kurz prüfen.
+
 ### 2026-11-29 – Blog-Entwurf (Routine)
 - W2-5: Entwurf „Online-Galerie oder WeTransfer: Hochzeitsfotos richtig übergeben“ (`content/blog/online-galerie-oder-wetransfer.mdx`, `draft: true`), nur Live-Funktionen (Ablauf + Erinnerung, Passwort, Download-Rechte, ZIP, Wasserzeichen, Favoriten, Statistik ohne Cookies). Freigabe durch Mitsch offen (D-153). Nächstes Thema: Hochzeitsfotos richtig ausliefern (Größen/Formate).
 
@@ -185,6 +188,3 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ### 2026-11-22 – Domain & Website-Planung
 - Domain `roses-gallery.app` (Mitsch): DNS, Coolify-Domains (www → Apex), `AUTH_URL`, Stripe-/Bunny-Webhooks, Google-Redirect-URI und Postmark-Absender laut Mitsch umgestellt. Aus der Cloud-Umgebung nicht prüfbar (Host nicht freigegeben, D-154). Meilenstein W1 geplant (D-152).
-
-### 2026-11-01 – Mitsch-Rückmeldungen und M11-Abschluss
-- Video-Poster in Editor/Bibliothek, Info-Text-Fix (#91), Galerie-Info (D-151), Upload-Fortschritt/Seitenverhältnis (D-150), Galerie-Ansicht/Editor (D-148/D-149), M11 abgeschlossen inkl. Migration 0015 (D-146, D-147).
