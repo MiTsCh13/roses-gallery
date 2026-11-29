@@ -34,7 +34,7 @@ Ziel: erste Beta-Testerinnen und -Tester auf die Plattform holen und über Suchm
 - [x] **2. Beta-Modus** (D-159): `BETA_MODE=1` + `BETA_PLAN` (5 GB seit D-164, unbegrenzt Galerien), Hinweis auf Preis-/Abo-Seite, Kaufen aus (auch serverseitig), Feedback-Karte, „Beta“-Abzeichen. **Mitsch:** `BETA_MODE=1` in Coolify setzen (auch als Build-Variable) und neu deployen
 - [x] **3. Search Console/Bing** (D-160, Mitsch 2026-11-25 erledigt; `BETA_MODE=1` ist live): Bestätigung per DNS-TXT, Sitemap einreichen; Code nur, falls Bestätigung per Meta-Tag gewünscht (`GOOGLE_SITE_VERIFICATION`)
 - [x] **4. Zielgruppen-Seiten** (`components/marketing/audience-page.tsx`, Texte unter `Audience` in `messages/de.json`, Links von Startseite („Für wen?“) und Fußzeile, verlinkt nur veröffentlichte Blogbeiträge) `/fuer-fotografen` und `/fuer-videografen`: eigene Titel/Beschreibung auf Suchbegriffe wie „Online-Galerie für Hochzeitsfotografen“, „Hochzeitsvideo an Kunden ausliefern“; nur Live-Funktionen; Sitemap, interne Links von Startseite/Blog
-- [ ] **5. Blog-Plan** (Gendern mit „:“, D-162; „Galerie-Link statt Dropbox“ ist live): je Routine-Lauf höchstens ein neuer Entwurf (`draft: true`, Freigabe D-153) zu: Online-Galerie vs. WeTransfer, Hochzeitsfotos richtig ausliefern (Größen/Formate), Favoritenauswahl mit dem Brautpaar, Passwortschutz & Datenschutz bei Hochzeitsgalerien, 4K-Hochzeitsfilm auf dem Fernseher zeigen
+- [ ] **5. Blog-Plan** (Gendern mit „:“, D-162; „Galerie-Link statt Dropbox“ ist live): je Routine-Lauf höchstens ein neuer Entwurf (`draft: true`, Freigabe D-153) zu: Online-Galerie vs. WeTransfer (**Entwurf liegt bei:** `content/blog/online-galerie-oder-wetransfer.mdx`, Freigabe D-153), Hochzeitsfotos richtig ausliefern (Größen/Formate), Favoritenauswahl mit dem Brautpaar, Passwortschutz & Datenschutz bei Hochzeitsgalerien, 4K-Hochzeitsfilm auf dem Fernseher zeigen
 - [x] **4b. Video-Download für Kund:innen** (D-163): „Original herunterladen“ in der Großansicht bei Download-Recht „Original“, signierte Bunny-URL; FAQ/Videograf:innen-Seite wieder mit Download-Aussage. Live-Prüfung hängt an D-117
 - [~] **6a. Website-Performance** (2026-11-25, live, Lighthouse mobil, `scripts/lighthouse-site.sh`): `/` LCP 1,8–2,5 s (TBT 100–420 ms), `/preise` 2,3–2,4 s, `/blog` 1,5 s, Blogbeitrag 1,5 s, CLS überall 0; Barrierefreiheit, Best Practices, SEO je 100. Ziel LCP < 2,5 s erreicht, Startseite am Rand: LCP-Element ist Text, Zeit geht in Serverantwort (~0,7 s simuliert) und Rendern; keine Bilder/Fremdskripte. Zielgruppen-Seiten nach dem nächsten Deploy messen
 - [ ] **6b. Screenshots der App** (wartet auf D-165: eigene Fotos/Testgalerie von Mitsch)
@@ -159,6 +159,9 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ## Log
 
+### 2026-11-29 – Blog-Entwurf (Routine)
+- W2-5: Entwurf „Online-Galerie oder WeTransfer: Hochzeitsfotos richtig übergeben“ (`content/blog/online-galerie-oder-wetransfer.mdx`, `draft: true`), nur Live-Funktionen (Ablauf + Erinnerung, Passwort, Download-Rechte, ZIP, Wasserzeichen, Favoriten, Statistik ohne Cookies). Freigabe durch Mitsch offen (D-153). Nächstes Thema: Hochzeitsfotos richtig ausliefern (Größen/Formate).
+
 ### 2026-11-25 – Kontaktformular, Impressum, Beta 5 GB
 - Beta-Speicher 5 GB (#124, D-164), Impressum ohne USt-ID (#125, D-166), Kontaktformular `/kontakt` (Mail an `LEGAL_EMAIL` mit Reply-To, Honigtopf, Rate-Limit, Datenschutz-Abschnitt 4). Ideen im Dashboard: Button „Idee einreichen“ in der Kopfzeile, Tabelle `feature_requests` (Migration 0018) + Mail an `LEGAL_EMAIL` (D-167).
 
@@ -185,12 +188,3 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ### 2026-11-01 – Mitsch-Rückmeldungen und M11-Abschluss
 - Video-Poster in Editor/Bibliothek, Info-Text-Fix (#91), Galerie-Info (D-151), Upload-Fortschritt/Seitenverhältnis (D-150), Galerie-Ansicht/Editor (D-148/D-149), M11 abgeschlossen inkl. Migration 0015 (D-146, D-147).
-
-### 2026-10-31 – M11 Schritte 1–5
-- Optik, Profil & Einstellungen, Passwort (D-141), Datenmodell Bibliothek (D-143), Bibliothek-UI, Galerie-Editor zweispaltig.
-
-### 2026-10-30 – Produktion läuft
-- Deployment auf Hetzner/Coolify (Mitsch), Magic-Link-Login, Foto-Upload (R2-CORS `ExposeHeaders: ETag`) und HLS-Wiedergabe live bestätigt (D-138, D-139). Offen: Original-Download live prüfen, Stripe live/Webhook, Postmark-Absender, Rechtstexte anwaltlich prüfen, `LEGAL_*` setzen, Wiederherstellungsprobe Backup.
-
-### 2026-10-29 – M10 Härtung
-- Lückenliste + CSP (D-129), Sentry (D-130), 2FA (D-131), Login-Rate-Limit (D-132), Barrierefreiheit (D-133), Event-Aufbewahrung, Backup (D-135), Deployment-Artefakte (D-136), Rechtstexte als Entwurf (D-137).
