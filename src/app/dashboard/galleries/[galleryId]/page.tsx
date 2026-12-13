@@ -96,9 +96,10 @@ async function GalleryContent({
   const gallery = await tenant.galleries.get(galleryId);
   if (!gallery) notFound();
 
-  const [inGallery, addable] = await Promise.all([
+  const [inGallery, addable, libraryFolders] = await Promise.all([
     listGalleryMedia({ db: db(), accountId: account.id }, gallery.id),
     listAddableMedia({ db: db(), accountId: account.id }, gallery.id),
+    tenant.folders.list(),
   ]);
   const design = await galleryDesign(
     { db: db(), accountId: account.id },
@@ -474,7 +475,16 @@ async function GalleryContent({
               type: m.type,
               ready: m.processingStatus === "ready",
             }))}
-            addable={addable.map((m) => ({ id: m.id, type: m.type }))}
+            addable={addable.map((m) => ({
+              id: m.id,
+              type: m.type,
+              folderId: m.folderId,
+            }))}
+            folders={libraryFolders.map((f) => ({
+              id: f.id,
+              name: f.name,
+              parentId: f.parentId,
+            }))}
           />
         </div>
       </main>

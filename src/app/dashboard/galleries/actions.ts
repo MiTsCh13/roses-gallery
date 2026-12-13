@@ -222,6 +222,8 @@ export async function sendDeliveryMailAction(formData: FormData) {
 }
 
 const mediaIds = z.array(z.uuid()).min(1).max(500);
+// the full gallery order travels in one call (D-169: no 24-tile cap any more)
+const orderIds = z.array(z.uuid()).min(1).max(5000);
 
 export async function addGalleryMediaAction(galleryId: string, ids: string[]) {
   const { account } = await requireAccount();
@@ -253,7 +255,7 @@ export async function reorderGalleryMediaAction(
   const { account } = await requireAccount();
   const d = { db: db(), accountId: account.id };
   const gid = z.uuid().parse(galleryId);
-  await reorderGalleryMedia(d, gid, mediaIds.parse(ids));
+  await reorderGalleryMedia(d, gid, orderIds.parse(ids));
   revalidatePath(`/dashboard/galleries/${gid}`);
 }
 

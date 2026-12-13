@@ -36,11 +36,13 @@ describe("previewTiles", () => {
     expect(tiles[1].src).toBeUndefined();
   });
 
-  it("caps the number of tiles", () => {
+  it("shows every medium of the gallery, in order (D-169)", () => {
     const many = Array.from({ length: 50 }, (_, n) => ({
       id: String(n),
       type: "photo",
     }));
-    expect(previewTiles(many)).toHaveLength(24);
+    const tiles = previewTiles(many);
+    expect(tiles).toHaveLength(50);
+    expect(tiles.at(-1)?.id).toBe("49");
   });
 });
