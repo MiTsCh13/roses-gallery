@@ -34,7 +34,7 @@ Ziel: erste Beta-Testerinnen und -Tester auf die Plattform holen und über Suchm
 - [x] **2. Beta-Modus** (D-159): `BETA_MODE=1` + `BETA_PLAN` (5 GB seit D-164, unbegrenzt Galerien), Hinweis auf Preis-/Abo-Seite, Kaufen aus (auch serverseitig), Feedback-Karte, „Beta“-Abzeichen. **Mitsch:** `BETA_MODE=1` in Coolify setzen (auch als Build-Variable) und neu deployen
 - [x] **3. Search Console/Bing** (D-160, Mitsch 2026-11-25 erledigt; `BETA_MODE=1` ist live): Bestätigung per DNS-TXT, Sitemap einreichen; Code nur, falls Bestätigung per Meta-Tag gewünscht (`GOOGLE_SITE_VERIFICATION`)
 - [x] **4. Zielgruppen-Seiten** (`components/marketing/audience-page.tsx`, Texte unter `Audience` in `messages/de.json`, Links von Startseite („Für wen?“) und Fußzeile, verlinkt nur veröffentlichte Blogbeiträge) `/fuer-fotografen` und `/fuer-videografen`: eigene Titel/Beschreibung auf Suchbegriffe wie „Online-Galerie für Hochzeitsfotografen“, „Hochzeitsvideo an Kunden ausliefern“; nur Live-Funktionen; Sitemap, interne Links von Startseite/Blog
-- [ ] **5. Blog-Plan** (Gendern mit „:“, D-162; „Galerie-Link statt Dropbox“ ist live): je Routine-Lauf höchstens ein neuer Entwurf (`draft: true`, Freigabe D-153) zu: Online-Galerie vs. WeTransfer (**Entwurf liegt bei:** `content/blog/online-galerie-oder-wetransfer.mdx`, Freigabe D-153), Hochzeitsfotos richtig ausliefern (Größen/Formate) (**Entwurf liegt bei:** `content/blog/hochzeitsfotos-ausliefern.mdx`, Freigabe D-153), Favoritenauswahl mit dem Brautpaar, Passwortschutz & Datenschutz bei Hochzeitsgalerien, 4K-Hochzeitsfilm auf dem Fernseher zeigen
+- [ ] **5. Blog-Plan** (Gendern mit „:“, D-162; „Galerie-Link statt Dropbox“ ist live): je Routine-Lauf höchstens ein neuer Entwurf (`draft: true`, Freigabe D-153) zu: Online-Galerie vs. WeTransfer (**Entwurf liegt bei:** `content/blog/online-galerie-oder-wetransfer.mdx`, Freigabe D-153), Hochzeitsfotos richtig ausliefern (Größen/Formate) (freigegeben und live, 2026-12-06), Favoritenauswahl mit dem Brautpaar (**Entwurf liegt bei:** `content/blog/favoritenauswahl-brautpaar.mdx`, Freigabe D-153), Passwortschutz & Datenschutz bei Hochzeitsgalerien, 4K-Hochzeitsfilm auf dem Fernseher zeigen
 - [x] **4b. Video-Download für Kund:innen** (D-163): „Original herunterladen“ in der Großansicht bei Download-Recht „Original“, signierte Bunny-URL; FAQ/Videograf:innen-Seite wieder mit Download-Aussage. Live-Prüfung hängt an D-117
 - [~] **6a. Website-Performance** (2026-11-25, live, Lighthouse mobil, `scripts/lighthouse-site.sh`): `/` LCP 1,8–2,5 s (TBT 100–420 ms), `/preise` 2,3–2,4 s, `/blog` 1,5 s, Blogbeitrag 1,5 s, CLS überall 0; Barrierefreiheit, Best Practices, SEO je 100. Ziel LCP < 2,5 s erreicht, Startseite am Rand: LCP-Element ist Text, Zeit geht in Serverantwort (~0,7 s simuliert) und Rendern; keine Bilder/Fremdskripte. Zielgruppen-Seiten nach dem nächsten Deploy messen
 - [ ] **6b. Screenshots der App** (wartet auf D-165: eigene Fotos/Testgalerie von Mitsch)
@@ -159,6 +159,9 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ## Log
 
+### 2026-12-13 – Blog-Entwurf (Routine)
+- W2-5: Entwurf „Favoritenauswahl mit dem Brautpaar: so wird die Albumauswahl einfach“ (`content/blog/favoritenauswahl-brautpaar.mdx`, `draft: true`). Fakten aus dem Code (`lib/favorites.ts`, `lib/favorites-overview.ts`, `components/gallery/favorites.tsx`): Herz im Raster und in der Großansicht ohne Konto, Filter „Nur Favoriten“, mehrere Listen, E-Mail-Link für andere Geräte, Liste per Mail an Account-Owner mit Foto-/Video-Nummern, Übersicht + CSV im Galerie-Editor; Nummern folgen der aktuellen Galerie-Reihenfolge (Tipp: nach Versand nicht umsortieren). „Hochzeitsfotos ausliefern“ ist seit #137 live. Freigabe durch Mitsch offen (D-153). Nächstes Thema: Passwortschutz & Datenschutz bei Hochzeitsgalerien (Achtung D-155: keine „DSGVO-konform“-Aussage).
+
 ### 2026-12-06 – Blog-Entwurf Größen/Formate (Routine)
 - W2-5: Entwurf „Hochzeitsfotos ausliefern: welche Größen und Formate sinnvoll sind“ (`content/blog/hochzeitsfotos-ausliefern.mdx`, `draft: true`). Fakten aus dem Code: Upload JPEG/PNG/WebP/TIFF bis 100 MB, WebP-Fassungen 400/1200/2400 px Breite (nie hochskaliert, EXIF-Drehung, ohne Metadaten), Original unverändert, Download-Rechte je Galerie, Wasserzeichen nur Web-Größe, ZIP mit Obergrenze. Freigabe durch Mitsch offen (D-153). Nächstes Thema: Favoritenauswahl mit dem Brautpaar.
 
@@ -185,9 +188,3 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ### 2026-11-22 – M11-Reste (Routine, abends)
 - W1-7 weiter blockiert (Proxy 403 für `roses-gallery.app`, D-154). Daher optionale M11-Reste: E2E „Als Titelbild“ (#108), Favoritenlisten im Galerie-Editor + CSV-Export (#109), Wasserzeichen-Standard ins Profil (#110). Neu: D-157 („Passwort vergessen“).
-
-### 2026-11-22 – W1 Website (Routine)
-- W1-1 Rahmen (#100), W1-2 Landing Page (#101), W1-3 Preisseite (#102), W1-4 Blog/MDX/RSS (#103), W1-5 SEO (#104), W1-6 zwei Blog-Entwürfe (#105). Flaky `gallery-info`-E2E behoben (wartet auf die POST-Antwort). Offen: W1-7 Live-Abnahme (D-154), Freigaben D-153/D-155/D-156. Next.js 16.4.3 → 16.4.6 (#106, 7 Advisories „moderate“, u. a. Cache Components; wirksam nach nächstem Coolify-Deploy). Cloud: `service postgresql start`, `redis-server --daemonize yes`, Rolle `roses` + DBs `roses_gallery`/`roses_gallery_test`, `.env.local` aus `.env.example`.
-
-### 2026-11-22 – Domain & Website-Planung
-- Domain `roses-gallery.app` (Mitsch): DNS, Coolify-Domains (www → Apex), `AUTH_URL`, Stripe-/Bunny-Webhooks, Google-Redirect-URI und Postmark-Absender laut Mitsch umgestellt. Aus der Cloud-Umgebung nicht prüfbar (Host nicht freigegeben, D-154). Meilenstein W1 geplant (D-152).
