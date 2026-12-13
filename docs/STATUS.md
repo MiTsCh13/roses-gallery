@@ -4,7 +4,7 @@
 > und `docs/DECISIONS.md`. Log kurz halten (max. 10 Einträge, ältere löschen –
 > die Git-Historie bleibt).
 
-**Aktueller Meilenstein:** W2 – Beta & Sichtbarkeit (Plan unten). Phase 2 zurückgestellt bis nach den Beta-Tests (D-158). M10-Rest bei Mitsch: Rechtstexte anwaltlich prüfen, Stripe-Live
+**Aktueller Meilenstein:** B1 – Fehler aus dem Beta-Test von Mitsch (2026-12-13, Vorrang vor W2). Danach W2 weiter. Phase 2 zurückgestellt bis nach den Beta-Tests (D-158). M10-Rest bei Mitsch: Rechtstexte anwaltlich prüfen, Stripe-Live
 **Stand main:** M0–M3 und M5–M9 abgeschlossen (M2: Abnahme gegen echtes Stripe offen, D-006; M4: Original-URL live offen, D-117)
 
 ## Meilensteine
@@ -24,7 +24,24 @@
 | M10 | Härtung & Launch | ✅ live (Mitsch: Rechtstexte, Postmark, Stripe-Live offen) |
 | M11 | Überarbeitung Dashboard & Galerie-Editor | ✅ fertig (Schritte 1–8 + Migration 0015; optionale Reste unten) |
 | W1 | Marketing-Website (Landing Page, Preise, Blog, SEO) | ✅ fertig (live abgenommen 2026-11-23; Blog-Freigabe D-153 offen) |
+| B1 | Fehler aus dem Beta-Test (Mail, Galerie-Seite, Bibliothek, Galerie-Editor) | ⏭️ als Nächstes (Vorrang) |
 | W2 | Beta & Sichtbarkeit (Logo, Beta-Modus, Search Console, Zielgruppen-Seiten, Blog) | 🔄 geplant |
+
+## Nächste Schritte (B1, Vorrang vor W2; ein Schritt = ein PR)
+
+Rückmeldung Mitsch vom 2026-12-13 nach eigenem Test auf `roses-gallery.app`. Live-Fehler zuerst. Jeder Fix bekommt einen Test, der den Fehler vorher zeigt.
+
+- [ ] **1. Mailversand sichtbar machen** (Registrierung per Mail kommt nicht an, „An Kunden senden“ geht nicht; Google-Login geht → Auth an sich ok): `PostmarkMailer` wirft bisher nur den HTTP-Status. Postmark-Antwort (`ErrorCode`, `Message`) in den Fehler übernehmen und über `lib/error-reporter.ts` melden (ohne Empfängeradresse/Inhalt im Log). Anmeldelink: Fehler weiter nicht an Besucher:innen verraten (D-132), aber melden. „An Kunden senden“: verständliche Fehlermeldung im Dialog statt stillem Scheitern. Dabei prüfen: in `sendDeliveryMailAction` steht `redirect()` im `try` – der `NEXT_REDIRECT` wird vom `catch` gefangen (Rate-Limit-Hinweis geht verloren); `redirect` aus dem `try` ziehen. Ursache live klärt Mitsch (D-168). Tests: Postmark-Fehlerantwort → Fehler enthält ErrorCode; Delivery-Dialog zeigt Fehler
+- [ ] **2. Öffentliche Galerie wirft Fehler** (`https://roses-gallery.app/g/redcarpet-party`, Galerie von Mitsch): lokal nachstellen mit einer Galerie mit allem, was der Editor inzwischen setzen kann (Info-Text, Titelbild, Video + Fotos, Theme, Passwort an/aus, Ablaufdatum, Wasserzeichen, Download-Recht, Beta-Modus), `/g/<slug>` als Besucher:in ohne Login öffnen; E2E-Test „veröffentlichte Galerie mit gemischten Medien lädt“ ergänzen. Fehlermeldungen aus dem Server-Log (D-168) zuerst auswerten, sobald vorhanden. Außerdem: veröffentlicht vs. Entwurf – eine Entwurfsgalerie muss sauber 404 (bzw. Hinweis) liefern, nie 500
+- [ ] **3. Bibliothek: Mehrfachauswahl** – Button „Alle auswählen“ / „Auswahl aufheben“ (bezogen auf den aktuellen Ordner), Shift+Klick wählt alle Medien zwischen dem zuletzt angeklickten und dem aktuellen aus (auch rückwärts), Zähler „n ausgewählt“. Logik als reine Funktion (`lib/selection.ts`) mit Unit-Test, damit der Galerie-Editor (Schritt 6) sie wiederverwendet; E2E für Shift-Bereich
+- [ ] **4. Bibliothek: Ordner-Kacheln** – „Umbenennen“ und „Ordner löschen“ als Icon-Buttons (lucide `Pencil`, `Trash2`) mit `aria-label` und `title`; Text darf nicht mehr über die Kachel laufen (auch mobil, langer Ordnername). Löschen weiter mit Bestätigung
+- [ ] **5. Bibliothek: „Verschieben nach …“** – statt nativem `<select>` eigenes Auswahlmenü im App-Stil (Popover mit Ordnerliste inkl. Verschachtelung/Einrückung, Ordner-Icon, „Hauptordner“, Tastatur: Pfeile/Enter/Esc, `role="listbox"`/`option`, Fokus zurück). Als wiederverwendbare Komponente (`components/ui/`), shadcn-Stil manuell (D-002); axe-Test
+- [ ] **6. Galerie-Editor: Medienbereich neu** (D-169, Mitsch): heute zeigt die Vorschau rechts höchstens 24 Kacheln (`MAX_TILES` in `lib/design-preview.ts`), darunter die Liste aller Galerie-Medien – das ist missverständlich. Neu:
+  - **Oben „In dieser Galerie“:** alle Medien der Galerie (kein Limit, bei vielen Medien virtualisiert oder seitenweise nachladen), in Galerie-Reihenfolge und im gewählten Design. Reihenfolge per Ziehen; Mehrfachauswahl (Klick, Shift-Bereich, „Alle auswählen“ – aus Schritt 3); Aktionen für die Auswahl: „Aus Galerie entfernen“ (bleibt in der Bibliothek), „Als Titelbild“ (bei genau einem Foto). Zähler „x Fotos · y Videos in der Galerie“ und „n ausgewählt“
+  - **Darunter „Aus der Bibliothek hinzufügen“:** nur Medien, die **noch nicht** in der Galerie sind, mit Ordnernavigation (Ordner öffnen, zurück), Mehrfachauswahl wie oben, Button „n hinzufügen“ (hängt ans Ende an)
+  - **Drag-&-Drop-Feld** zum direkten Hochladen (landet in der Bibliothek und direkt in der Galerie, wie heute), mit Fortschritt
+  - In mehrere PRs teilen (z. B. 6a Vorschau ohne Limit + Auswahl/Entfernen, 6b Bibliotheksbereich gefiltert + Ordner, 6c Upload-Feld/Zähler). E2E: hinzufügen → erscheint oben und verschwindet unten; entfernen → umgekehrt; Reihenfolge bleibt nach Neuladen
+- [ ] **7. Live-Nachtest** der Punkte 1–6 (braucht `roses-gallery.app` in der Allowlist der Routine-Umgebung, D-154) und Ergebnis ins Log
 
 ## Nächste Schritte (W2, in dieser Reihenfolge; ein Schritt = ein PR)
 
@@ -141,6 +158,8 @@ Anlass: Rückmeldung von Mitsch nach dem ersten Live-Test (D-140). Reihenfolge s
 
 ## Entscheidungsbedarf
 
+D-168 (Mitsch, blockiert B1-1/B1-2 nicht, beschleunigt aber die Ursachensuche): Postmark-Aktivität und Server-Log der fehlerhaften Galerie prüfen.
+
 Vor dem ersten Verkauf (Ende der Beta): Preis-Hinweis auf Kleinunternehmerregelung umstellen (D-166); optional `LEGAL_TRADE` (Gewerbe, Gewerbebehörde, Kammer) in Coolify setzen.
 
 D-165: Eigene Fotos (8–12, Einverständnis des Paares) bzw. Demo-Galerie für Screenshots auf der Landing Page.
@@ -158,6 +177,9 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 - SessionStart-Hook (`.claude/hooks/session-start.sh`) installiert Abhängigkeiten.
 
 ## Log
+
+### 2026-12-13 – Beta-Feedback als B1 eingeplant
+- Rückmeldung Mitsch: Mail-Registrierung/Mailversand, öffentliche Galerie mit Fehler, Bibliothek (Mehrfachauswahl, Ordner-Icons, Verschieben-Menü), Galerie-Editor-Medienbereich (D-169). B1 hat Vorrang vor W2.
 
 ### 2026-12-13 – Blog-Entwurf (Routine)
 - W2-5: Entwurf „Favoritenauswahl mit dem Brautpaar: so wird die Albumauswahl einfach“ (`content/blog/favoritenauswahl-brautpaar.mdx`, `draft: true`). Fakten aus dem Code (`lib/favorites.ts`, `lib/favorites-overview.ts`, `components/gallery/favorites.tsx`): Herz im Raster und in der Großansicht ohne Konto, Filter „Nur Favoriten“, mehrere Listen, E-Mail-Link für andere Geräte, Liste per Mail an Account-Owner mit Foto-/Video-Nummern, Übersicht + CSV im Galerie-Editor; Nummern folgen der aktuellen Galerie-Reihenfolge (Tipp: nach Versand nicht umsortieren). „Hochzeitsfotos ausliefern“ ist seit #137 live. Freigabe durch Mitsch offen (D-153). Nächstes Thema: Passwortschutz & Datenschutz bei Hochzeitsgalerien (Achtung D-155: keine „DSGVO-konform“-Aussage).
