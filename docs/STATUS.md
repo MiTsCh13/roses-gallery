@@ -20,7 +20,7 @@
 | M6 | Design-Editor | ✅ fertig |
 | M7 | Galerie-Ansicht & Player | ✅ fertig bis auf Live-Abnahme HLS/Original (D-117) |
 | M8 | Zugriff, Downloads, Favoriten | ✅ fertig (Dashboard-Ansicht der Favoriten optional, nicht Teil des Kriteriums) |
-| M9 | Auslieferung & Statistik | ✅ fertig (Postmark live ungeprüft: nur Fake getestet) |
+| M9 | Auslieferung & Statistik | ✅ fertig (Postmark live geprüft 2026-12-13) |
 | M10 | Härtung & Launch | ✅ live (Mitsch: Rechtstexte, Postmark, Stripe-Live offen) |
 | M11 | Überarbeitung Dashboard & Galerie-Editor | ✅ fertig (Schritte 1–8 + Migration 0015; optionale Reste unten) |
 | W1 | Marketing-Website (Landing Page, Preise, Blog, SEO) | ✅ fertig (live abgenommen 2026-11-23; Blog-Freigabe D-153 offen) |
@@ -165,8 +165,6 @@ Anlass: Rückmeldung von Mitsch nach dem ersten Live-Test (D-140). Reihenfolge s
 
 ## Entscheidungsbedarf
 
-D-168 (Mitsch): Postmark-Konto aus dem Testmodus holen (Freigabe beantragen) – bis dahin gehen Mails nur an Adressen der eigenen Domain.
-
 D-170 (Mitsch): Bunny-Edge-Rule für Video-Dateinamen anlegen.
 
 Vor dem ersten Verkauf (Ende der Beta): Preis-Hinweis auf Kleinunternehmerregelung umstellen (D-166); optional `LEGAL_TRADE` (Gewerbe, Gewerbebehörde, Kammer) in Coolify setzen.
@@ -189,7 +187,7 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ### 2026-12-13 – B2 Downloads (Session mit Mitsch)
 - #146 Dateiendungen (`media.original_ext`, Fallback R2-Content-Type; Video `?filename=` braucht Bunny-Edge-Rule, D-170). B2-2/3: ZIP nur einer Favoritenliste, große ZIPs in Teilen statt „zu groß“ (Migration 0020: `list_id`, `file_base`, `parts`).
-- Postmark-Fehler geklärt: Konto im Testmodus → Mitsch beantragt Freigabe (D-168 erledigt). Galerie „redcarpet-party“ war Entwurf.
+- Postmark-Fehler geklärt: Konto war im Testmodus; Freigabe erteilt, Mailversand live von Mitsch getestet (D-168 erledigt). Galerie „redcarpet-party“ war Entwurf.
 
 ### 2026-12-13 – B1-1 bis B1-6 (Session mit Mitsch)
 - #142 Mail-Fehler sichtbar (Postmark-ErrorCode, Sentry, Hinweis „Mail konnte nicht gesendet werden“ beim Login); #143 Entwürfe: Vorschau für Inhaber:in, verständliche 404-Seite, „Jetzt veröffentlichen“; #144 Bibliothek: „Alle auswählen“, Shift+Klick, Ordner-Icons, eigenes Verschieben-Menü; B1-6 Galerie-Editor: Vorschau zeigt alle Medien, „In dieser Galerie“ mit Mehrfachauswahl/Shift/Entfernen, Upload-Feld, darunter „Aus der Bibliothek hinzufügen“ nur mit fehlenden Medien und Ordnernavigation (`lib/addable-folders.ts`). Aktionen bei >500 Medien in Paketen, Reihenfolge bis 5000.
