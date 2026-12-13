@@ -9,6 +9,7 @@ import {
   GalleryError,
   setGalleryCover,
   updateGallery,
+  setGalleryStatus,
 } from "@/lib/galleries";
 import { BrandingError, removeLogo } from "@/lib/branding";
 import { DeliveryError, sendDeliveryMail } from "@/lib/delivery-mail";
@@ -198,6 +199,13 @@ export async function sendDeliveryMailAction(formData: FormData) {
     if (!limit.allowed) {
       redirect(`/dashboard/galleries/${galleryId}?error=rate_limited`);
     }
+    if (field(formData, "publish") === "on") {
+      await setGalleryStatus(
+        { db: db(), accountId: account.id },
+        galleryId,
+        "published",
+      );
+    }
     result = await sendDeliveryMail(
       {
         db: db(),
@@ -219,6 +227,22 @@ export async function sendDeliveryMailAction(formData: FormData) {
   redirect(
     `/dashboard/galleries/${galleryId}?sent=${result.sent}&failed=${result.failed}`,
   );
+}
+
+export async function publishGalleryAction(formData: FormData) {
+  const { account } = await requireAccount();
+  const galleryId = field(formData, "galleryId") ?? "";
+  try {
+    await setGalleryStatus(
+      { db: db(), accountId: account.id },
+      galleryId,
+      "published",
+    );
+  } catch (e) {
+    redirect(`/dashboard/galleries/${galleryId}?error=${errorCode(e)}`);
+  }
+  revalidatePath("/dashboard/galleries");
+  redirect(`/dashboard/galleries/${galleryId}?published=1`);
 }
 
 const mediaIds = z.array(z.uuid()).min(1).max(500);

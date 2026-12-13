@@ -23,6 +23,11 @@ type Deps = {
   accessToken?: (galleryId: string) => string | undefined;
   /** Secret signing access cookies; without it, protected galleries stay locked. */
   accessSecret?: string;
+  /**
+   * Account of the signed-in creator, if any. The owner may preview a gallery
+   * that is not public (draft, expired, archived) and skips the password.
+   */
+  viewerAccountId?: string;
 };
 
 /** Shown instead of the gallery until the visitor entered the password. */
@@ -34,6 +39,8 @@ export type LockedGallery = {
 
 export type PublicGallery = {
   locked: false;
+  /** Owner preview of a gallery clients cannot open (yet); no downloads. */
+  preview: boolean;
   id: string;
   slug: string;
   accountId: string;
@@ -88,7 +95,7 @@ function parseConfig(raw: unknown): ThemeConfig | null {
  * lookup in the app; everything else is read with the owning accountId taken
  * from the found row. Returns null unless the gallery is published and not
  * expired, so drafts, expired and archived galleries are indistinguishable
- * from missing ones.
+ * from missing ones – except for their owner, who gets a preview.
  */
 export async function loadPublicGallery(
   deps: Deps,
@@ -100,10 +107,16 @@ export async function loadPublicGallery(
     .from(galleries)
     .where(eq(galleries.slug, slug))
     .limit(1);
-  if (!gallery || gallery.status !== "published") return null;
-  if (gallery.expiresAt && gallery.expiresAt <= now) return null;
+  if (!gallery) return null;
+  const isOwner =
+    !!deps.viewerAccountId && deps.viewerAccountId === gallery.accountId;
+  const isPublic =
+    gallery.status === "published" &&
+    !(gallery.expiresAt && gallery.expiresAt <= now);
+  if (!isPublic && !isOwner) return null;
+  const preview = !isPublic;
 
-  if (gallery.passwordHash) {
+  if (gallery.passwordHash && !isOwner) {
     const granted =
       deps.accessSecret &&
       verifyAccessToken(
@@ -185,11 +198,12 @@ export async function loadPublicGallery(
         posterUrl:
           deps.video.signThumbnailUrl(m.bunnyVideoId, VIDEO_URL_TTL_SECONDS) ??
           undefined,
-        downloads: allows(gallery.downloadPolicy, "original")
-          ? {
-              original: `/api/g/${encodeURIComponent(gallery.slug)}/download/${m.id}?size=original`,
-            }
-          : {},
+        downloads:
+          !preview && allows(gallery.downloadPolicy, "original")
+            ? {
+                original: `/api/g/${encodeURIComponent(gallery.slug)}/download/${m.id}?size=original`,
+              }
+            : {},
       });
       continue;
     }
@@ -220,10 +234,14 @@ export async function loadPublicGallery(
       downloads: {},
     };
     const base = `/api/g/${encodeURIComponent(gallery.slug)}/download/${m.id}`;
-    if (allows(gallery.downloadPolicy, "web")) {
+    if (!preview && allows(gallery.downloadPolicy, "web")) {
       photo.downloads.web = `${base}?size=web`;
     }
-    if (allows(gallery.downloadPolicy, "original") && m.originalKey) {
+    if (
+      !preview &&
+      allows(gallery.downloadPolicy, "original") &&
+      m.originalKey
+    ) {
       photo.downloads.original = `${base}?size=original`;
     }
     if (m.id === gallery.coverMediaId) {
@@ -235,6 +253,7 @@ export async function loadPublicGallery(
 
   return {
     locked: false,
+    preview,
     id: gallery.id,
     slug: gallery.slug,
     accountId,
