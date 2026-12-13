@@ -9,6 +9,7 @@ import { serverEnv } from "@/lib/env";
 import { getRateLimiter } from "@/lib/rate-limit";
 import { createQueue, enqueue } from "@/lib/queue";
 import { accessCookieName } from "@/lib/gallery-access";
+import { visitorCookieName } from "@/lib/favorites";
 import { requestZipExport, zipRequestSchema } from "@/lib/zip-exports";
 
 let zipQueue: ReturnType<typeof createQueue> | undefined;
@@ -49,8 +50,18 @@ export async function unlockGalleryAction(formData: FormData) {
   redirect(`/g/${encodeURIComponent(slug)}`);
 }
 
-async function createZip(slug: string, size: unknown, email?: string) {
-  const parsed = zipRequestSchema.safeParse({ slug, size, email });
+async function createZip(
+  slug: string,
+  size: unknown,
+  email?: string,
+  listId?: unknown,
+) {
+  const parsed = zipRequestSchema.safeParse({
+    slug,
+    size,
+    email,
+    listId: listId || undefined,
+  });
   if (!parsed.success) return { ok: false as const, reason: "invalid" };
   const env = serverEnv();
   const limit = await getRateLimiter(env.REDIS_URL).hit(
@@ -71,6 +82,7 @@ async function createZip(slug: string, size: unknown, email?: string) {
       },
       accessSecret: env.AUTH_SECRET,
       accessToken: (id) => jar.get(accessCookieName(id))?.value,
+      visitorToken: (id) => jar.get(visitorCookieName(id))?.value,
     },
     parsed.data,
   );
@@ -83,6 +95,7 @@ export async function requestZipAction(formData: FormData) {
     slug,
     formData.get("size"),
     String(formData.get("email") ?? "").trim(),
+    formData.get("listId"),
   );
   redirect(
     `/g/${encodeURIComponent(slug)}?zip=${result.ok ? "sent" : result.reason}`,
@@ -93,6 +106,7 @@ export async function requestZipAction(formData: FormData) {
 export async function startZipAction(
   slug: string,
   size: string,
+  listId?: string,
 ): Promise<{ ok: true; exportId: string } | { ok: false; reason: string }> {
-  return createZip(String(slug), size);
+  return createZip(String(slug), size, undefined, listId);
 }

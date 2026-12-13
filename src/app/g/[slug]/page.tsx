@@ -173,7 +173,9 @@ async function GalleryContent({
             <ShareLinkButton path={`/g/${encodeURIComponent(gallery.slug)}`} />
           </div>
         )}
-        {hasPhotos && !preview && <FavoritesPanel />}
+        {hasPhotos && !preview && (
+          <FavoritesPanel canDownload={zipSizes.length > 0} />
+        )}
         {zipSizes.length > 0 && (
           <ZipDownload slug={gallery.slug} sizes={zipSizes} result={zip} />
         )}

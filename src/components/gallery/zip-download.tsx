@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { requestZipAction, startZipAction } from "@/app/g/[slug]/actions";
+import { useFavorites } from "@/components/gallery/favorites";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -12,7 +13,10 @@ const MAX_POLLS = 300; // ~10 minutes
 
 type Phase = "idle" | "building" | "failed";
 
-/** ZIP of the whole gallery: direct download in the browser, or the link by mail. */
+/**
+ * ZIP of the whole gallery or of one favorite list (D-170): direct download
+ * in the browser, or the link by mail. Large selections come in several parts.
+ */
 export function ZipDownload({
   slug,
   sizes,
@@ -28,6 +32,11 @@ export function ZipDownload({
   const [size, setSize] = useState(sizes[0]);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
+  /** Links of a finished archive with several parts. */
+  const [partLinks, setPartLinks] = useState<string[]>([]);
+  const fav = useFavorites();
+  const lists = (fav?.state.lists ?? []).filter((l) => l.mediaIds.length > 0);
+  const listId = fav?.zipListId ?? null;
   const cancelled = useRef(false);
   useEffect(
     () => () => {
@@ -39,7 +48,8 @@ export function ZipDownload({
   const start = async () => {
     setPhase("building");
     setError(null);
-    const started = await startZipAction(slug, size);
+    setPartLinks([]);
+    const started = await startZipAction(slug, size, listId ?? undefined);
     if (!started.ok) {
       setPhase("idle");
       setError(started.reason);
@@ -50,9 +60,19 @@ export function ZipDownload({
       await new Promise((r) => setTimeout(r, POLL_MS));
       try {
         const res = await fetch(`${base}/status`, { cache: "no-store" });
-        const { status } = (await res.json()) as { status: string };
+        const { status, parts } = (await res.json()) as {
+          status: string;
+          parts: number;
+        };
         if (status === "ready") {
           setPhase("idle");
+          if (parts > 1) {
+            // browsers block several automatic downloads: one link per part
+            setPartLinks(
+              Array.from({ length: parts }, (_, i) => `${base}?part=${i + 1}`),
+            );
+            return;
+          }
           // the route answers with a redirect to the signed file
           const a = document.createElement("a");
           a.href = base;
@@ -75,9 +95,37 @@ export function ZipDownload({
     : null;
 
   return (
-    <section className="mx-auto w-full max-w-xl space-y-3 px-6 py-10">
+    <section
+      id="zip-download"
+      className="mx-auto w-full max-w-xl scroll-mt-6 space-y-3 px-6 py-10"
+    >
       <h2 className="text-lg font-semibold">{t("zipTitle")}</h2>
       <p className="text-sm text-muted-foreground">{t("zipIntro")}</p>
+      {lists.length > 0 && fav && (
+        <fieldset className="space-y-1 text-sm" data-testid="zip-scope">
+          <legend className="mb-1">{t("zipScope")}</legend>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="zip-scope"
+              checked={listId === null}
+              onChange={() => fav.setZipListId(null)}
+            />
+            {t("zipScopeAll")}
+          </label>
+          {lists.map((l) => (
+            <label key={l.id} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="zip-scope"
+                checked={listId === l.id}
+                onChange={() => fav.setZipListId(l.id)}
+              />
+              {t("zipScopeList", { name: l.name, count: l.mediaIds.length })}
+            </label>
+          ))}
+        </fieldset>
+      )}
       {message && (
         <p
           role={code === "sent" ? "status" : "alert"}
@@ -108,11 +156,32 @@ export function ZipDownload({
       >
         {phase === "building" ? t("zipBuilding") : t("zipDirect")}
       </Button>
+      {partLinks.length > 0 && (
+        <div
+          role="status"
+          className="space-y-2 text-sm"
+          data-testid="zip-parts"
+        >
+          <p>{t("zipParts", { count: partLinks.length })}</p>
+          <ul className="flex flex-wrap gap-2">
+            {partLinks.map((href, i) => (
+              <li key={href}>
+                <Button asChild variant="outline" size="sm">
+                  <a href={href}>
+                    {t("zipPart", { n: i + 1, count: partLinks.length })}
+                  </a>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <details className="pt-2 text-sm">
         <summary className="cursor-pointer">{t("zipByMail")}</summary>
         <form action={requestZipAction} className="mt-3 space-y-3">
           <input type="hidden" name="slug" value={slug} />
           <input type="hidden" name="size" value={size} />
+          <input type="hidden" name="listId" value={listId ?? ""} />
           <label className="block space-y-1">
             <span>{t("zipEmail")}</span>
             <Input

@@ -283,7 +283,7 @@ describe("stamped copies", () => {
     );
     expect(result.status).toBe("ready");
     const [done] = await db.select().from(zipExports);
-    const zip = await storage.get(done.storageKey!);
+    const zip = await storage.get(done.parts[0].key);
     // stored (uncompressed) entry: the stamped file is larger than the flat one
     const plain = await storage.get(`${accountId}/m/r1-1200.webp`);
     expect(zip.length).toBeGreaterThan(plain.length);
