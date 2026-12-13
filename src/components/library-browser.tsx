@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { Folder as FolderIcon, Pencil, Trash2 } from "lucide-react";
 
 import {
   createFolderAction,
@@ -14,7 +15,15 @@ import {
 } from "@/app/dashboard/library/actions";
 import { LibraryVideoActions } from "@/components/library-video-actions";
 import { Button } from "@/components/ui/button";
+import { FolderPicker, type PickerFolder } from "@/components/ui/folder-picker";
 import { formatBytes } from "@/lib/format";
+import {
+  clickSelect,
+  emptySelection,
+  pruneSelection,
+  toggleAll,
+  type Selection,
+} from "@/lib/selection";
 import {
   browserTransport,
   UploadClientError,
@@ -52,14 +61,14 @@ export function LibraryBrowser({
   folderId: string | null;
   path: Folder[];
   folders: Folder[];
-  allFolders: Folder[];
+  allFolders: PickerFolder[];
   media: Item[];
 }) {
   const t = useTranslations("Library");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selection, setSelection] = useState<Selection>(emptySelection);
   const [dragging, setDragging] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState(false);
@@ -74,7 +83,7 @@ export function LibraryBrowser({
       try {
         await fn();
         setError(false);
-        setSelected(new Set());
+        setSelection(emptySelection);
         router.refresh();
       } catch {
         setError(true);
@@ -143,12 +152,13 @@ export function LibraryBrowser({
     void runJob(fresh);
   };
 
-  const toggle = (id: string) =>
-    setSelected((s) => {
-      const next = new Set(s);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
+  const order = media.map((m) => m.id);
+  // after a refresh, items may be gone (moved, deleted): forget them
+  const current = pruneSelection(selection, order);
+  const selected = current.selected;
+  const select = (id: string, shift: boolean) =>
+    setSelection(clickSelect(current, order, id, shift));
+  const allSelected = order.length > 0 && order.every((id) => selected.has(id));
 
   const chosen = [...selected];
 
@@ -296,50 +306,52 @@ export function LibraryBrowser({
         </p>
       )}
 
-      {chosen.length > 0 && (
+      {media.length > 0 && (
         <div
-          className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-3 text-sm"
+          className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border bg-card p-3 text-sm shadow-xs"
           data-testid="selection-bar"
         >
-          <span>{t("selected", { count: chosen.length })}</span>
-          <select
-            aria-label={t("moveTo")}
-            defaultValue=""
-            className="h-9 rounded-md border bg-transparent px-2"
-            onChange={(e) => {
-              const v = e.target.value;
-              if (!v) return;
-              mutate(() => moveMediaAction(chosen, v === "root" ? null : v));
-            }}
-          >
-            <option value="">{t("moveTo")}</option>
-            <option value="root">{t("root")}</option>
-            {allFolders.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            disabled={pending}
-            onClick={() => {
-              if (window.confirm(t("deleteConfirm", { count: chosen.length })))
-                mutate(() => deleteMediaAction(chosen));
-            }}
+            onClick={() => setSelection(toggleAll(current, order))}
           >
-            {t("delete")}
+            {allSelected ? t("clear") : t("selectAll")}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setSelected(new Set())}
-          >
-            {t("clear")}
-          </Button>
+          <span aria-live="polite" data-testid="selection-count">
+            {chosen.length > 0
+              ? t("selected", { count: chosen.length })
+              : t("selectHint")}
+          </span>
+          {chosen.length > 0 && (
+            <>
+              <FolderPicker
+                label={t("moveTo")}
+                rootLabel={t("root")}
+                folders={allFolders}
+                currentFolderId={folderId}
+                disabled={pending}
+                onSelect={(target) =>
+                  mutate(() => moveMediaAction(chosen, target))
+                }
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={pending}
+                onClick={() => {
+                  if (
+                    window.confirm(t("deleteConfirm", { count: chosen.length }))
+                  )
+                    mutate(() => deleteMediaAction(chosen));
+                }}
+              >
+                {t("delete")}
+              </Button>
+            </>
+          )}
         </div>
       )}
 
@@ -351,41 +363,49 @@ export function LibraryBrowser({
           {folders.map((f) => (
             <li
               key={f.id}
-              className="space-y-2 rounded-lg border bg-card p-3 text-sm"
+              className="flex min-w-0 items-center gap-1 rounded-lg border bg-card p-2 text-sm"
             >
               <Link
                 href={`/dashboard/library?folder=${f.id}`}
-                className="block truncate font-medium"
+                className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1.5 font-medium hover:bg-accent"
               >
-                📁 {f.name}
+                <FolderIcon
+                  className="size-5 shrink-0 text-primary"
+                  aria-hidden
+                />
+                <span className="truncate">{f.name}</span>
               </Link>
-              <div className="flex gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    const next = window.prompt(t("renamePrompt"), f.name);
-                    if (next?.trim())
-                      mutate(() => renameFolderAction(f.id, next));
-                  }}
-                >
-                  {t("rename")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    if (
-                      window.confirm(t("deleteFolderConfirm", { name: f.name }))
-                    )
-                      mutate(() => deleteFolderAction(f.id));
-                  }}
-                >
-                  {t("deleteFolder")}
-                </Button>
-              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 shrink-0"
+                aria-label={t("renameFolder", { name: f.name })}
+                title={t("rename")}
+                onClick={() => {
+                  const next = window.prompt(t("renamePrompt"), f.name);
+                  if (next?.trim())
+                    mutate(() => renameFolderAction(f.id, next));
+                }}
+              >
+                <Pencil aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
+                aria-label={t("deleteFolderNamed", { name: f.name })}
+                title={t("deleteFolder")}
+                onClick={() => {
+                  if (
+                    window.confirm(t("deleteFolderConfirm", { name: f.name }))
+                  )
+                    mutate(() => deleteFolderAction(f.id));
+                }}
+              >
+                <Trash2 aria-hidden />
+              </Button>
             </li>
           ))}
         </ul>
@@ -407,7 +427,10 @@ export function LibraryBrowser({
               data-selected={selected.has(m.id)}
               className={`relative overflow-hidden rounded-lg border bg-card ${selected.has(m.id) ? "ring-2 ring-primary" : ""}`}
             >
-              <div className="relative flex aspect-square items-center justify-center bg-muted text-3xl">
+              <div
+                className="relative flex aspect-square cursor-pointer items-center justify-center bg-muted text-3xl select-none"
+                onClick={(e) => select(m.id, e.shiftKey)}
+              >
                 {m.type === "photo" && m.status === "ready" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -444,7 +467,9 @@ export function LibraryBrowser({
                 <input
                   type="checkbox"
                   checked={selected.has(m.id)}
-                  onChange={() => toggle(m.id)}
+                  // onClick, not onChange: only the click carries shiftKey
+                  readOnly
+                  onClick={(e) => select(m.id, e.shiftKey)}
                   aria-label={t("select", { n: i + 1 })}
                 />
               </label>
