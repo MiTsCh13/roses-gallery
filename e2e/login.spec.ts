@@ -38,3 +38,15 @@ test("rejects an invalid e-mail address", async ({ page }) => {
     "gültige E-Mail-Adresse",
   );
 });
+
+test("says so when the sign-in mail cannot be sent", async ({ page }) => {
+  await page.goto("/login");
+  await page
+    .getByLabel("E-Mail-Adresse")
+    .fill(`nobody-${Date.now()}@bounce.invalid`);
+  await page.getByRole("button", { name: "Anmeldelink senden" }).click();
+  await expect(page.locator("#email-error")).toContainText(
+    "konnte gerade nicht verschickt werden",
+  );
+  await expect(page).toHaveURL(/\/login$/);
+});

@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Db } from "@/db";
 import { accounts, deliveryMails, visitors } from "@/db/schema";
 import { tenantDb } from "@/db/tenant";
+import { reportError } from "@/lib/error-reporter";
 import type { Mailer } from "@/lib/mailer";
 
 // Delivery mail (F-DASH-03): the creator sends the finished gallery link to
@@ -179,6 +180,7 @@ export async function sendDeliveryMail(
       sent++;
     } catch (error) {
       console.error("delivery mail failed", error);
+      await reportError(error, { area: "delivery-mail" });
       status = "failed";
       failed++;
     }
