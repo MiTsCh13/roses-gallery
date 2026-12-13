@@ -5,6 +5,7 @@ import { createTranslator } from "next-intl";
 import { db } from "@/db";
 import { createAuthAdapter } from "@/lib/auth-adapter";
 import { serverEnv } from "@/lib/env";
+import { reportError } from "@/lib/error-reporter";
 import { secondFactorPending } from "@/lib/two-factor";
 import { getMailer } from "@/lib/mailer";
 import messages from "../messages/de.json";
@@ -44,11 +45,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
         maxAge: MAGIC_LINK_MAX_AGE_S,
         options: {},
         async sendVerificationRequest({ identifier, url }) {
-          await getMailer().send({
-            to: identifier,
-            subject: t("subject"),
-            text: t("body", { url }),
-          });
+          try {
+            await getMailer().send({
+              to: identifier,
+              subject: t("subject"),
+              text: t("body", { url }),
+            });
+          } catch (error) {
+            // Auth.js turns this into `?error=EmailSignin`; keep the cause.
+            console.error("magic link mail failed", error);
+            await reportError(error, { area: "magic-link" });
+            throw error;
+          }
         },
       },
       ...(env.AUTH_GOOGLE_ID && env.AUTH_GOOGLE_SECRET

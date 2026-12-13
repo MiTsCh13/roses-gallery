@@ -13,15 +13,63 @@ export interface Mailer {
   send(mail: Mail): Promise<void>;
 }
 
+/** Reserved TLD: the fake mailer rejects these so E2E can test failures. */
+export const FAKE_BOUNCE_DOMAIN = "@bounce.invalid";
+
 export class FakeMailer implements Mailer {
   readonly outbox: Mail[] = [];
 
   async send(mail: Mail) {
+    if (mail.to.toLowerCase().endsWith(FAKE_BOUNCE_DOMAIN)) {
+      throw new MailerError(422, 406, "Inactive recipient (fake)");
+    }
     this.outbox.push(mail);
   }
 
   lastTo(to: string): Mail | undefined {
     return this.outbox.findLast((m) => m.to.toLowerCase() === to.toLowerCase());
+  }
+}
+
+/**
+ * Versand fehlgeschlagen. Enthält Postmarks `ErrorCode`/`Message` (z. B. 412
+ * „Konto noch nicht freigegeben“, 400 „Absender nicht bestätigt“), aber nie
+ * Empfänger oder Inhalt, damit die Meldung gefahrlos ins Log/Sentry darf.
+ */
+export class MailerError extends Error {
+  constructor(
+    readonly status: number,
+    readonly providerCode?: number,
+    providerMessage?: string,
+  ) {
+    super(
+      `Postmark request failed with status ${status}` +
+        (providerCode !== undefined ? ` (ErrorCode ${providerCode})` : "") +
+        (providerMessage ? `: ${providerMessage}` : ""),
+    );
+    this.name = "MailerError";
+  }
+}
+
+async function readPostmarkError(res: Response) {
+  try {
+    const body = (await res.json()) as {
+      ErrorCode?: unknown;
+      Message?: unknown;
+    };
+    return {
+      code: typeof body.ErrorCode === "number" ? body.ErrorCode : undefined,
+      // Postmark nennt in manchen Meldungen die Empfängeradresse.
+      message:
+        typeof body.Message === "string"
+          ? body.Message.replace(/[^\s@<>"']+@[^\s@<>"']+/g, "<email>").slice(
+              0,
+              300,
+            )
+          : undefined,
+    };
+  } catch {
+    return { code: undefined, message: undefined };
   }
 }
 
@@ -51,7 +99,8 @@ export class PostmarkMailer implements Mailer {
       }),
     });
     if (!res.ok) {
-      throw new Error(`Postmark request failed with status ${res.status}`);
+      const { code, message } = await readPostmarkError(res);
+      throw new MailerError(res.status, code, message);
     }
   }
 }

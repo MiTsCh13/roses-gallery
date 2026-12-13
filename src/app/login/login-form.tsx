@@ -41,7 +41,7 @@ export function LoginForm() {
         />
         {state.error && (
           <p id="email-error" role="alert" className="text-sm text-destructive">
-            {t("errors.invalid_email")}
+            {t(`errors.${state.error}`)}
           </p>
         )}
         <Button type="submit" disabled={pending}>
