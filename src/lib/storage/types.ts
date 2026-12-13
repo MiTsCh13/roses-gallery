@@ -59,8 +59,8 @@ export interface Storage {
   /** Server-side access for the worker. */
   get(key: string): Promise<Buffer>;
   put(key: string, body: Buffer, contentType: string): Promise<void>;
-  /** Size in bytes, or `null` if the object does not exist. */
-  head(key: string): Promise<{ size: number } | null>;
+  /** Size (and content type, if known), or `null` if the object does not exist. */
+  head(key: string): Promise<{ size: number; contentType?: string } | null>;
   /** Idempotent. */
   delete(key: string): Promise<void>;
 }

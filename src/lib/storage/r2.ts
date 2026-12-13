@@ -146,7 +146,7 @@ export class R2Storage implements Storage {
       const res = await this.client.send(
         new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
       );
-      return { size: res.ContentLength ?? 0 };
+      return { size: res.ContentLength ?? 0, contentType: res.ContentType };
     } catch (error) {
       const status = (error as { $metadata?: { httpStatusCode?: number } })
         .$metadata?.httpStatusCode;

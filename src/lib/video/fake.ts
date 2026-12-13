@@ -46,9 +46,16 @@ export class FakeVideoProvider implements VideoProvider {
     return null;
   }
 
-  signOriginalUrl(videoId: string, ttlSeconds: number) {
+  signOriginalUrl(
+    videoId: string,
+    ttlSeconds: number,
+    opts: { downloadName?: string } = {},
+  ) {
     const expires = Math.floor(Date.now() / 1000) + ttlSeconds;
-    return `/api/test/original/${videoId}?expires=${expires}&token=fake`;
+    const name = opts.downloadName
+      ? `&filename=${encodeURIComponent(opts.downloadName)}`
+      : "";
+    return `/api/test/original/${videoId}?expires=${expires}&token=fake${name}`;
   }
 
   async deleteVideo(videoId: string) {

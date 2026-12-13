@@ -27,7 +27,14 @@ export interface VideoProvider {
   signHlsUrl(videoId: string, ttlSeconds: number): string | null;
   /** Signed, short-lived poster image URL; null if the provider has none (placeholder is shown). */
   signThumbnailUrl(videoId: string, ttlSeconds: number): string | null;
-  /** Signed, short-lived URL of the untouched original (needs "keep originals"). */
-  signOriginalUrl(videoId: string, ttlSeconds: number): string;
+  /**
+   * Signed, short-lived URL of the untouched original (needs "keep originals").
+   * `downloadName` asks the CDN to send it as an attachment with that name.
+   */
+  signOriginalUrl(
+    videoId: string,
+    ttlSeconds: number,
+    opts?: { downloadName?: string },
+  ): string;
   deleteVideo(videoId: string): Promise<void>;
 }

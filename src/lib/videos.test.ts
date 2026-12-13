@@ -56,6 +56,24 @@ describe("library video uploads", () => {
     expect(row?.folderId).toBe(folder.id);
   });
 
+  it("stores a known file extension for downloads", async () => {
+    const { mediaId } = await startVideoUpload(deps(), {
+      title: "Film",
+      extension: "mov",
+      sizeBytes: 10,
+    });
+    expect(
+      (await tenantDb(db, accountId).media.get(mediaId))?.originalExt,
+    ).toBe("mov");
+    await expect(
+      startVideoUpload(deps(), {
+        title: "Film",
+        extension: "exe",
+        sizeBytes: 10,
+      }),
+    ).rejects.toThrow();
+  });
+
   it("rejects a folder of another account", async () => {
     const foreign = await tenantDb(db, otherId).folders.create({ name: "X" });
     await expect(

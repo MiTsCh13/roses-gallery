@@ -1,5 +1,6 @@
 import { Upload } from "tus-js-client";
 
+import { videoExtFromName } from "@/lib/file-extension";
 import type { TusUpload } from "@/lib/video/types";
 
 async function postVideo(action: string, body: unknown) {
@@ -25,6 +26,7 @@ export async function uploadVideoFile(
   const { mediaId, tus } = (await postVideo("start", {
     folderId: opts.folderId,
     title: file.name.replace(/\.[^.]+$/, "") || file.name,
+    extension: videoExtFromName(file.name) ?? undefined,
     sizeBytes: file.size,
   })) as { mediaId: string; tus: TusUpload };
   await new Promise<void>((resolve, reject) => {
