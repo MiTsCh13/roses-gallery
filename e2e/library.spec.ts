@@ -64,9 +64,19 @@ test("library: folders, upload into a folder, move and delete", async ({
   const grid = page.getByTestId("media-grid");
   await expect(grid.locator("li")).toHaveCount(3);
 
+  // Shift+click selects the range in between.
+  const boxes = grid.getByRole("checkbox");
+  await boxes.nth(0).click();
+  await boxes.nth(2).click({ modifiers: ["Shift"] });
+  await expect(page.getByTestId("selection-count")).toHaveText("3 ausgewählt");
+  await page.getByRole("button", { name: "Auswahl aufheben" }).click();
+  await expect(grid.locator('li[data-selected="true"]')).toHaveCount(0);
+
   // Move to the root: it disappears from the folder, shows up in the root.
-  for (const box of await grid.getByRole("checkbox").all()) await box.check();
-  await page.getByLabel("Verschieben nach …").selectOption("root");
+  await page.getByRole("button", { name: "Alle auswählen" }).click();
+  await expect(grid.locator('li[data-selected="true"]')).toHaveCount(3);
+  await page.getByRole("button", { name: "Verschieben nach …" }).click();
+  await page.getByRole("option", { name: "Bibliothek" }).click();
   await expect(page.getByText("Hier ist noch nichts.")).toBeVisible();
   await page
     .getByRole("link", { name: "Bibliothek", exact: true })
@@ -75,11 +85,7 @@ test("library: folders, upload into a folder, move and delete", async ({
   await expect(page.getByTestId("media-grid").locator("li")).toHaveCount(3);
 
   // Delete it for good.
-  for (const box of await page
-    .getByTestId("media-grid")
-    .getByRole("checkbox")
-    .all())
-    await box.check();
+  await page.getByRole("button", { name: "Alle auswählen" }).click();
   await page
     .getByTestId("selection-bar")
     .getByRole("button", { name: "Löschen" })
@@ -87,7 +93,7 @@ test("library: folders, upload into a folder, move and delete", async ({
   await expect(page.getByTestId("media-grid")).toHaveCount(0);
 
   // Deleting the folder works too.
-  await page.getByRole("button", { name: "Ordner löschen" }).click();
+  await page.getByRole("button", { name: "Ordner „Trauung“ löschen" }).click();
   await expect(page.getByTestId("folder-list")).toHaveCount(0);
 });
 

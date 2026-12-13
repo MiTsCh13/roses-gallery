@@ -62,7 +62,11 @@ async function Content({
         folderId={folder ?? null}
         path={path}
         folders={content.folders.map((f) => ({ id: f.id, name: f.name }))}
-        allFolders={all.map((f) => ({ id: f.id, name: f.name }))}
+        allFolders={all.map((f) => ({
+          id: f.id,
+          name: f.name,
+          parentId: f.parentId,
+        }))}
         media={media.map((m) => ({
           id: m.id,
           type: m.type,
