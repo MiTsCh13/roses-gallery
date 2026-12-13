@@ -601,8 +601,8 @@
     },
     "download": "Herunterladen",
     "downloadOriginal": "Original herunterladen",
-    "zipTitle": "Alles als ZIP herunterladen",
-    "zipIntro": "Wir packen alle Fotos für dich zusammen. Du kannst die ZIP-Datei direkt herunterladen oder dir den Link per E-Mail schicken lassen.",
+    "zipTitle": "Fotos als ZIP herunterladen",
+    "zipIntro": "Wir packen die Fotos für dich zusammen – alle oder nur eine deiner Listen. Du kannst die ZIP-Datei direkt herunterladen oder dir den Link per E-Mail schicken lassen. Große Auswahlen teilen wir in mehrere ZIP-Dateien auf.",
     "zipSize": "Größe",
     "zipWeb": "Web-Größe",
     "zipOriginal": "Original",
@@ -618,8 +618,8 @@
       "rate_limited": "Zu viele Anfragen. Bitte versuche es später erneut.",
       "forbidden": "Für diese Auswahl sind Downloads nicht erlaubt.",
       "empty": "In dieser Auswahl gibt es noch keine Fotos.",
-      "too_large": "Die Auswahl ist zu groß für einen ZIP-Download. Bitte wähle die Web-Größe.",
-      "not_found": "Diese Galerie ist nicht verfügbar."
+      "not_found": "Diese Galerie ist nicht verfügbar.",
+      "no_list": "Diese Liste gibt es nicht mehr. Bitte wähle sie erneut aus."
     },
     "passwordIntro": "Diese Galerie ist passwortgeschützt. Bitte gib das Passwort ein, das du zusammen mit dem Link zur Galerie erhalten hast.",
     "passwordLabel": "Passwort",
@@ -640,7 +640,13 @@
     "quality": "Qualität",
     "qualityAuto": "Auto",
     "cast": "Auf Gerät wiedergeben",
-    "playerError": "Das Video konnte nicht geladen werden."
+    "playerError": "Das Video konnte nicht geladen werden.",
+    "zipScope": "Was möchtest du herunterladen?",
+    "zipScopeAll": "Alle Fotos der Galerie",
+    "zipScopeList": "Liste „{name}“ ({count})",
+    "zipParts": "Wegen der Größe besteht dein Download aus {count} ZIP-Dateien. Bitte lade alle herunter:",
+    "zipPart": "Teil {n} von {count}",
+    "favoritesDownload": "Als ZIP herunterladen"
   },
   "Legal": {
     "back": "Zur Startseite",

@@ -36,6 +36,9 @@ type Ctx = {
   /** Grid shows only the favorites of the active list. */
   onlyFavorites: boolean;
   setOnlyFavorites: (on: boolean) => void;
+  /** List chosen for the ZIP download (D-170); null = whole gallery. */
+  zipListId: string | null;
+  setZipListId: (id: string | null) => void;
 };
 
 const FavoritesContext = createContext<Ctx | null>(null);
@@ -58,7 +61,12 @@ export function FavoritesProvider({
   const [active, setActiveId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [zipChoice, setZipListId] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // a deleted list falls back to the whole gallery
+  const zipListId = state.lists.some((l) => l.id === zipChoice)
+    ? zipChoice
+    : null;
 
   // the chosen list, else the first one
   const activeListId =
@@ -99,8 +107,20 @@ export function FavoritesProvider({
       slug,
       onlyFavorites,
       setOnlyFavorites,
+      zipListId,
+      setZipListId,
     };
-  }, [state, activeListId, toggle, run, pending, message, slug, onlyFavorites]);
+  }, [
+    state,
+    activeListId,
+    toggle,
+    run,
+    pending,
+    message,
+    slug,
+    onlyFavorites,
+    zipListId,
+  ]);
 
   return (
     <FavoritesContext.Provider value={value}>
@@ -184,11 +204,18 @@ function FavoritesFilterInner() {
 }
 
 /** Lists, export to the photographer and the magic-link form. */
-export function FavoritesPanel() {
-  return useFavorites() ? <FavoritesPanelInner /> : null;
+export function FavoritesPanel({
+  canDownload = false,
+}: {
+  /** Downloads are allowed: offer „Als ZIP herunterladen“ per list. */
+  canDownload?: boolean;
+}) {
+  return useFavorites() ? (
+    <FavoritesPanelInner canDownload={canDownload} />
+  ) : null;
 }
 
-function FavoritesPanelInner() {
+function FavoritesPanelInner({ canDownload }: { canDownload: boolean }) {
   const fav = useFavorites()!;
   const t = useTranslations("PublicGallery");
   const [name, setName] = useState("");
@@ -235,6 +262,20 @@ function FavoritesPanelInner() {
                   {l.name} ({l.mediaIds.length})
                 </span>
               </label>
+              {canDownload && l.mediaIds.length > 0 && (
+                <button
+                  type="button"
+                  className="text-xs underline"
+                  onClick={() => {
+                    fav.setZipListId(l.id);
+                    document
+                      .getElementById("zip-download")
+                      ?.scrollIntoView?.({ behavior: "smooth" });
+                  }}
+                >
+                  {t("favoritesDownload")}
+                </button>
+              )}
               <button
                 type="button"
                 className="text-xs underline"

@@ -5,7 +5,16 @@ import path from "node:path";
 
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { accounts, galleries, media, zipExports } from "@/db/schema";
+import {
+  accounts,
+  favoriteLists,
+  favorites,
+  galleries,
+  media,
+  visitors,
+  zipExports,
+} from "@/db/schema";
+import { createVisitorToken } from "@/lib/favorites";
 import { createTestDb, resetDb, linkAccountMedia } from "@/test/db";
 import { FakeMailer } from "@/lib/mailer";
 import { FakeStorage } from "@/lib/storage/fake";
@@ -13,6 +22,8 @@ import {
   buildZipExport,
   getZipStatus,
   cleanupExpiredZips,
+  partFileName,
+  planZipParts,
   requestZipExport,
   resolveZipDownload,
   ZIP_LINK_TTL_MS,
@@ -160,7 +171,9 @@ describe("buildZipExport", () => {
 
     const [done] = await db.select().from(zipExports);
     expect(done.status).toBe("ready");
-    expect(done.storageKey).toBe(`${accountId}/zips/${row.id}.zip`);
+    expect(done.parts).toEqual([
+      { key: `${accountId}/zips/${row.id}-1.zip`, bytes: expect.any(Number) },
+    ]);
 
     const mail = mailer.lastTo("gast@example.com");
     expect(mail?.text).toContain(
@@ -171,7 +184,7 @@ describe("buildZipExport", () => {
       mkdtempSync(path.join(os.tmpdir(), "roses-zipout-")),
       "x.zip",
     );
-    writeFileSync(file, await storage.get(done.storageKey!));
+    writeFileSync(file, await storage.get(done.parts[0].key));
     const names = execFileSync("unzip", ["-Z1", file], { encoding: "utf8" });
     expect(names.trim().split("\n")).toEqual([
       "anna-ben-1.webp",
@@ -190,7 +203,7 @@ describe("buildZipExport", () => {
     const { row } = await build();
     const [done] = await db.select().from(zipExports);
     expect(done.status).toBe("ready");
-    expect((await storage.head(done.storageKey!))?.size).toBeGreaterThan(0);
+    expect((await storage.head(done.parts[0].key))?.size).toBeGreaterThan(0);
     expect(row.size).toBe("original");
   });
 
@@ -201,16 +214,16 @@ describe("buildZipExport", () => {
     expect(row.email).toBe("");
     expect(
       await getZipStatus({ db }, { slug: "anna-ben", exportId: row.id }),
-    ).toBe("pending");
+    ).toEqual({ status: "pending", parts: 0 });
     const { result, mailer } = await build();
     expect(result.status).toBe("ready");
     expect(mailer.outbox).toHaveLength(0);
     expect(
       await getZipStatus({ db }, { slug: "anna-ben", exportId: row.id }),
-    ).toBe("ready");
+    ).toEqual({ status: "ready", parts: 1 });
     expect(
       await getZipStatus({ db }, { slug: "other", exportId: row.id }),
-    ).toBe("gone");
+    ).toEqual({ status: "gone", parts: 0 });
     expect(
       await resolveZipDownload(
         { db, storage },
@@ -269,7 +282,7 @@ describe("resolveZipDownload", () => {
       { db, storage },
       { slug: "anna-ben", exportId: id },
     );
-    expect(r.ok && r.url).toContain(`${id}.zip`);
+    expect(r.ok && r.url).toContain(`${id}-1.zip`);
     expect(r.ok && r.url).toContain("anna-ben.zip");
   });
 
@@ -329,7 +342,184 @@ describe("cleanupExpiredZips", () => {
     expect(await cleanupExpiredZips({ db, storage }, later)).toEqual({
       removed: 1,
     });
-    expect(await storage.head(ready.storageKey!)).toBeNull();
+    expect(await storage.head(ready.parts[0].key)).toBeNull();
     expect(await db.select().from(zipExports)).toHaveLength(0);
+  });
+});
+
+describe("planZipParts", () => {
+  const f = (bytes: number) => ({ bytes });
+  it("fills parts up to the byte limit, in order", () => {
+    expect(planZipParts([f(4), f(4), f(4), f(1)], 9)).toEqual([
+      [f(4), f(4)],
+      [f(4), f(1)],
+    ]);
+  });
+  it("gives an oversized file a part of its own", () => {
+    expect(planZipParts([f(2), f(20), f(2)], 9)).toEqual([
+      [f(2)],
+      [f(20)],
+      [f(2)],
+    ]);
+  });
+  it("respects the entry limit and handles nothing", () => {
+    expect(planZipParts([f(1), f(1), f(1)], 100, 2)).toHaveLength(2);
+    expect(planZipParts([], 9)).toEqual([]);
+  });
+  it("names parts only when there are several", () => {
+    expect(partFileName("anna-ben", 1, 1)).toBe("anna-ben.zip");
+    expect(partFileName("anna-ben", 2, 3)).toBe("anna-ben-teil-2-von-3.zip");
+  });
+});
+
+describe("large selections (D-170)", () => {
+  it("splits into several parts instead of refusing, and mails every part", async () => {
+    await setup();
+    expect((await ask("anna-ben")).ok).toBe(true);
+    const [row] = await db.select().from(zipExports);
+    const mailer = new FakeMailer();
+    // each web file is 6 bytes: a 6-byte limit means one photo per part
+    await buildZipExport(
+      { db, storage, mailer, baseUrl: "https://roses.test", partBytes: 6 },
+      { accountId, exportId: row.id },
+    );
+    const [done] = await db.select().from(zipExports);
+    expect(done.parts).toHaveLength(2);
+    expect(
+      await getZipStatus({ db }, { slug: "anna-ben", exportId: row.id }),
+    ).toEqual({ status: "ready", parts: 2 });
+    const text = mailer.lastTo("gast@example.com")?.text ?? "";
+    expect(text).toContain(`zip/${row.id}?part=1`);
+    expect(text).toContain(`zip/${row.id}?part=2`);
+
+    const second = await resolveZipDownload(
+      { db, storage },
+      { slug: "anna-ben", exportId: row.id, part: 2 },
+    );
+    expect(second.ok && decodeURIComponent(second.url)).toContain(
+      "anna-ben-teil-2-von-2.zip",
+    );
+    expect(
+      await resolveZipDownload(
+        { db, storage },
+        { slug: "anna-ben", exportId: row.id, part: 3 },
+      ),
+    ).toEqual({ ok: false });
+
+    // numbering continues across parts
+    const file = path.join(
+      mkdtempSync(path.join(os.tmpdir(), "roses-zipout-")),
+      "p2.zip",
+    );
+    writeFileSync(file, await storage.get(done.parts[1].key));
+    expect(
+      execFileSync("unzip", ["-Z1", file], { encoding: "utf8" }).trim(),
+    ).toBe("anna-ben-2.webp");
+  });
+
+  it("still serves archives stored before parts existed", async () => {
+    await setup();
+    await ask("anna-ben");
+    const [row] = await db.select().from(zipExports);
+    const key = `${accountId}/zips/${row.id}.zip`;
+    await storage.put(key, Buffer.from("zip"));
+    await db
+      .update(zipExports)
+      .set({ status: "ready", storageKey: key, sizeBytes: 3 });
+    const r = await resolveZipDownload(
+      { db, storage },
+      { slug: "anna-ben", exportId: row.id },
+    );
+    expect(r.ok && r.url).toContain(`${row.id}.zip`);
+  });
+});
+
+describe("favorite lists (D-170)", () => {
+  const SECRET = "test-secret-with-enough-length";
+
+  async function withList(name = "Unsere Favoriten") {
+    const { g, keys } = await setup();
+    const [v] = await db
+      .insert(visitors)
+      .values({ accountId, galleryId: g.id, role: "guest" })
+      .returning();
+    const [list] = await db
+      .insert(favoriteLists)
+      .values({ accountId, visitorId: v.id, name })
+      .returning();
+    await db
+      .insert(favorites)
+      .values({ accountId, listId: list.id, mediaId: keys[1] });
+    return { g, list, token: createVisitorToken(SECRET, g, v.id) };
+  }
+
+  it("packs only the photos of the visitor's own list", async () => {
+    const { list, token } = await withList();
+    const r = await ask(
+      "anna-ben",
+      { listId: list.id },
+      { accessSecret: SECRET, visitorToken: () => token },
+    );
+    expect(r.ok).toBe(true);
+    const [row] = await db.select().from(zipExports);
+    expect(row).toMatchObject({
+      listId: list.id,
+      fileBase: "anna-ben-unsere-favoriten",
+    });
+    await buildZipExport(
+      { db, storage, mailer: new FakeMailer(), baseUrl: "https://roses.test" },
+      { accountId, exportId: row.id },
+    );
+    const [done] = await db.select().from(zipExports);
+    const file = path.join(
+      mkdtempSync(path.join(os.tmpdir(), "roses-zipout-")),
+      "l.zip",
+    );
+    writeFileSync(file, await storage.get(done.parts[0].key));
+    expect(execFileSync("unzip", ["-p", file], { encoding: "utf8" })).toBe(
+      "web-2",
+    );
+    const url = await resolveZipDownload(
+      { db, storage },
+      { slug: "anna-ben", exportId: row.id },
+    );
+    expect(url.ok && decodeURIComponent(url.url)).toContain(
+      "anna-ben-unsere-favoriten.zip",
+    );
+  });
+
+  it("refuses a list without the visitor's token or of someone else", async () => {
+    const { g, list } = await withList();
+    expect(await ask("anna-ben", { listId: list.id })).toEqual({
+      ok: false,
+      reason: "no_list",
+    });
+    const [other] = await db
+      .insert(visitors)
+      .values({ accountId, galleryId: g.id, role: "guest" })
+      .returning();
+    expect(
+      await ask(
+        "anna-ben",
+        { listId: list.id },
+        {
+          accessSecret: SECRET,
+          visitorToken: () => createVisitorToken(SECRET, g, other.id),
+        },
+      ),
+    ).toEqual({ ok: false, reason: "no_list" });
+    expect(queued).toEqual([]);
+  });
+
+  it("reports an empty list", async () => {
+    const { list, token } = await withList();
+    await db.delete(favorites);
+    expect(
+      await ask(
+        "anna-ben",
+        { listId: list.id },
+        { accessSecret: SECRET, visitorToken: () => token },
+      ),
+    ).toEqual({ ok: false, reason: "empty" });
   });
 });

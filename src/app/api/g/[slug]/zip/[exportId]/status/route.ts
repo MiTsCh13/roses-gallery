@@ -9,8 +9,7 @@ export async function GET(
 ) {
   const { slug, exportId } = await ctx.params;
   const status = await getZipStatus({ db: db() }, { slug, exportId });
-  return NextResponse.json(
-    { status },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+  return NextResponse.json(status, {
+    headers: { "Cache-Control": "no-store" },
+  });
 }

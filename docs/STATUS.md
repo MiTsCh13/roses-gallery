@@ -25,14 +25,14 @@
 | M11 | Überarbeitung Dashboard & Galerie-Editor | ✅ fertig (Schritte 1–8 + Migration 0015; optionale Reste unten) |
 | W1 | Marketing-Website (Landing Page, Preise, Blog, SEO) | ✅ fertig (live abgenommen 2026-11-23; Blog-Freigabe D-153 offen) |
 | B1 | Fehler aus dem Beta-Test (Mail, Galerie-Seite, Bibliothek, Galerie-Editor) | 🔄 Schritte 1–6 umgesetzt, Live-Nachtest offen |
-| B2 | Downloads: Dateiendungen, Favoriten-Download, ZIP ohne Größengrenze (D-170) | 🔄 in Arbeit |
+| B2 | Downloads: Dateiendungen, Favoriten-Download, ZIP ohne Größengrenze (D-170) | ✅ umgesetzt (Bunny-Edge-Rule bei Mitsch) |
 | W2 | Beta & Sichtbarkeit (Logo, Beta-Modus, Search Console, Zielgruppen-Seiten, Blog) | 🔄 geplant |
 
 ## Nächste Schritte (B2, Downloads – D-170)
 
 - [x] **1. Dateiendungen** bei Einzel- und ZIP-Downloads (Originale `.jpg/.png/.tif`, Videos `.mp4/.mov …`). **Mitsch:** Bunny-Edge-Rule für Video-Dateinamen (D-170)
-- [ ] **2. Nur Favoriten/eine Liste herunterladen** (ZIP aus der eigenen Liste der Besucher:in)
-- [ ] **3. ZIP ohne Größengrenze**: große Auswahl in mehrere Teile aufteilen statt „zu groß“
+- [x] **2. Nur Favoriten/eine Liste herunterladen**: Auswahl „Alle Fotos“/„Liste …“ im ZIP-Bereich, Link „Als ZIP herunterladen“ je Liste; Liste wird serverseitig gegen das Besucher-Token geprüft (nur Fotos, Videos einzeln)
+- [x] **3. ZIP ohne Größengrenze**: Teile à max. 1 GB (`ZIP_PART_BYTES`, Worker baut Teil für Teil → Speicher begrenzt), Mail mit allen Teil-Links, im Browser „Teil n von m“-Buttons. Später optional: ZIP64-Streaming direkt nach R2 (ein einziges Archiv)
 
 ## Nächste Schritte (B1, Vorrang vor W2; ein Schritt = ein PR)
 
@@ -165,7 +165,9 @@ Anlass: Rückmeldung von Mitsch nach dem ersten Live-Test (D-140). Reihenfolge s
 
 ## Entscheidungsbedarf
 
-D-168 (Mitsch, blockiert B1-1/B1-2 nicht, beschleunigt aber die Ursachensuche): Postmark-Aktivität und Server-Log der fehlerhaften Galerie prüfen.
+D-168 (Mitsch): Postmark-Konto aus dem Testmodus holen (Freigabe beantragen) – bis dahin gehen Mails nur an Adressen der eigenen Domain.
+
+D-170 (Mitsch): Bunny-Edge-Rule für Video-Dateinamen anlegen.
 
 Vor dem ersten Verkauf (Ende der Beta): Preis-Hinweis auf Kleinunternehmerregelung umstellen (D-166); optional `LEGAL_TRADE` (Gewerbe, Gewerbebehörde, Kammer) in Coolify setzen.
 
@@ -184,6 +186,10 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 - SessionStart-Hook (`.claude/hooks/session-start.sh`) installiert Abhängigkeiten.
 
 ## Log
+
+### 2026-12-13 – B2 Downloads (Session mit Mitsch)
+- #146 Dateiendungen (`media.original_ext`, Fallback R2-Content-Type; Video `?filename=` braucht Bunny-Edge-Rule, D-170). B2-2/3: ZIP nur einer Favoritenliste, große ZIPs in Teilen statt „zu groß“ (Migration 0020: `list_id`, `file_base`, `parts`).
+- Postmark-Fehler geklärt: Konto im Testmodus → Mitsch beantragt Freigabe (D-168 erledigt). Galerie „redcarpet-party“ war Entwurf.
 
 ### 2026-12-13 – B1-1 bis B1-6 (Session mit Mitsch)
 - #142 Mail-Fehler sichtbar (Postmark-ErrorCode, Sentry, Hinweis „Mail konnte nicht gesendet werden“ beim Login); #143 Entwürfe: Vorschau für Inhaber:in, verständliche 404-Seite, „Jetzt veröffentlichen“; #144 Bibliothek: „Alle auswählen“, Shift+Klick, Ordner-Icons, eigenes Verschieben-Menü; B1-6 Galerie-Editor: Vorschau zeigt alle Medien, „In dieser Galerie“ mit Mehrfachauswahl/Shift/Entfernen, Upload-Feld, darunter „Aus der Bibliothek hinzufügen“ nur mit fehlenden Medien und Ordnernavigation (`lib/addable-folders.ts`). Aktionen bei >500 Medien in Paketen, Reihenfolge bis 5000.

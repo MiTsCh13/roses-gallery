@@ -315,7 +315,19 @@ export const zipExports = pgTable(
     size: text("size").notNull().$type<"web" | "original">(),
     email: text("email").notNull(),
     status: zipStatus("status").notNull().default("pending"),
+    /** Nur Fotos dieser Favoritenliste (D-170); null = ganze Galerie. */
+    listId: uuid("list_id").references((): AnyPgColumn => favoriteLists.id, {
+      onDelete: "cascade",
+    }),
+    /** Dateiname ohne Endung, z. B. „anna-ben-favoriten“. */
+    fileBase: text("file_base").notNull().default(""),
+    /** Legacy: Archive vor D-170 bestanden aus einer Datei. */
     storageKey: text("storage_key"),
+    /** Teile des Archivs (D-170: große Auswahl wird aufgeteilt). */
+    parts: jsonb("parts")
+      .$type<{ key: string; bytes: number }[]>()
+      .notNull()
+      .default([]),
     sizeBytes: bigint("size_bytes", { mode: "number" }).notNull().default(0),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: createdAt(),
