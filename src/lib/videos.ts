@@ -1,6 +1,7 @@
 import { and, eq, max, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { VIDEO_EXTENSIONS } from "@/lib/file-extension";
 import type { Db } from "@/db";
 import { accounts, media } from "@/db/schema";
 import { tenantDb } from "@/db/tenant";
@@ -25,6 +26,8 @@ export class VideoError extends Error {
 export const startVideoSchema = z.object({
   folderId: z.uuid().optional(),
   title: z.string().trim().min(1).max(200),
+  /** Endung der hochgeladenen Datei, nur bekannte Video-Container. */
+  extension: z.enum(VIDEO_EXTENSIONS).optional(),
   sizeBytes: z.number().int().positive().max(MAX_VIDEO_BYTES),
 });
 
@@ -73,6 +76,7 @@ export async function startVideoUpload(deps: Deps, input: unknown) {
     folderId: data.folderId ?? null,
     type: "video",
     bunnyVideoId: videoId,
+    originalExt: data.extension ?? null,
     sizeBytes: data.sizeBytes,
     position: (top ?? -1) + 1,
     processingStatus: "pending",
@@ -161,7 +165,9 @@ export async function originalUrl(deps: Deps, input: unknown) {
     throw new VideoError("invalid_state", "Video is not ready.");
   }
   return {
-    url: deps.video.signOriginalUrl(row.bunnyVideoId, PLAYBACK_TTL_SECONDS),
+    url: deps.video.signOriginalUrl(row.bunnyVideoId, PLAYBACK_TTL_SECONDS, {
+      downloadName: `video-${row.id.slice(0, 8)}.${row.originalExt ?? "mp4"}`,
+    }),
   };
 }
 

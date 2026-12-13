@@ -251,6 +251,8 @@ export const media = pgTable(
     }),
     type: mediaType("type").notNull(),
     originalKey: text("original_key"),
+    /** Endung des Originals ohne Punkt (jpg, png, tif, mp4, mov …) für Downloads. */
+    originalExt: text("original_ext"),
     bunnyVideoId: text("bunny_video_id"),
     variants: jsonb("variants")
       .$type<Record<string, unknown>>()

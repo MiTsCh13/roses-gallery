@@ -69,6 +69,7 @@ describe("processPhoto", () => {
       processingStatus: "ready",
       width: 3000,
       height: 2000,
+      originalExt: "jpg",
     });
     expect(row?.takenAt?.getFullYear()).toBe(2025);
     const variants = row!.variants as Record<

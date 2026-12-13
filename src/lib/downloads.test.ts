@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { accounts, galleries, media } from "@/db/schema";
@@ -107,6 +108,26 @@ describe("resolvePhotoDownload", () => {
     const r = await ask("anna-ben", photo.id, "original");
     expect(r.ok && r.url).toContain("original-1");
     expect(r.ok && r.url).toContain("anna-ben-1-original");
+  });
+
+  it("names originals with their file extension", async () => {
+    const { photo } = await setup({ downloadPolicy: "original" });
+    await db.update(media).set({ originalExt: "jpg" });
+    const r = await ask("anna-ben", photo.id, "original");
+    expect(r.ok && decodeURIComponent(r.url)).toContain(
+      "anna-ben-1-original.jpg",
+    );
+  });
+
+  it("falls back to the stored content type for older originals", async () => {
+    const { photo } = await setup({ downloadPolicy: "original" });
+    const typed = Object.assign(Object.create(storage), {
+      head: async () => ({ size: 1, contentType: "image/png" }),
+    }) as typeof storage;
+    const r = await ask("anna-ben", photo.id, "original", { storage: typed });
+    expect(r.ok && decodeURIComponent(r.url)).toContain(
+      "anna-ben-1-original.png",
+    );
   });
 
   it("refuses everything when downloads are off", async () => {
@@ -230,6 +251,19 @@ describe("video downloads (D-163)", () => {
       { slug: "anna-ben", mediaId: v.id, size: "original" },
     );
     expect(r.ok && r.url).toContain("/api/test/original/vid-1");
+    // no extension known: mp4 as the safe default
+    expect(r.ok && decodeURIComponent(r.url)).toContain(
+      "filename=anna-ben-video-1.mp4",
+    );
+    await db
+      .update(media)
+      .set({ originalExt: "mov" })
+      .where(eq(media.id, v.id));
+    const mov = await resolvePhotoDownload(
+      { db, storage, video },
+      { slug: "anna-ben", mediaId: v.id, size: "original" },
+    );
+    expect(mov.ok && decodeURIComponent(mov.url)).toContain(".mov");
     expect(
       await resolvePhotoDownload(
         { db, storage, video },

@@ -5,7 +5,8 @@ import type { Db } from "@/db";
 import { galleries, galleryMedia, media, zipExports } from "@/db/schema";
 import { allows } from "@/lib/download-policy";
 import { recordEvent } from "@/lib/events";
-import { findVisibleGallery } from "@/lib/downloads";
+import { findVisibleGallery, photoOriginalExt } from "@/lib/downloads";
+import { withExt } from "@/lib/file-extension";
 import type { Mailer } from "@/lib/mailer";
 import type { PhotoVariants } from "@/lib/photos";
 import type { Storage } from "@/lib/storage/types";
@@ -63,10 +64,12 @@ async function selectFiles(
     if (enforcePolicy && !allows(gallery.downloadPolicy, size)) continue;
     let key: string | null;
     let bytes: number;
-    let ext = "";
+    let ext: string | null = null;
     if (size === "original") {
       key = row.media.originalKey;
       bytes = row.media.sizeBytes;
+      // only the worker names files; the request just sums sizes
+      if (storage) ext = await photoOriginalExt(storage, row.media);
     } else {
       const [nominal, largest] =
         Object.entries(row.media.variants as PhotoVariants).sort(
@@ -74,7 +77,7 @@ async function selectFiles(
         )[0] ?? [];
       key = largest?.key ?? null;
       bytes = largest?.size ?? 0;
-      ext = ".webp";
+      ext = "webp";
       if (key && storage && gallery.watermarkEnabled) {
         const stamped = await ensureWatermarked(
           { db, storage },
@@ -92,7 +95,10 @@ async function selectFiles(
     files.push({
       key,
       bytes,
-      name: `${gallery.slug}-${files.length + 1}${size === "original" ? "-original" : ""}${ext}`,
+      name: withExt(
+        `${gallery.slug}-${files.length + 1}${size === "original" ? "-original" : ""}`,
+        ext,
+      ),
     });
   }
   return files;

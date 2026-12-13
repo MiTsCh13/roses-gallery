@@ -7,6 +7,7 @@ import { allows } from "@/lib/download-policy";
 import { recordEvent } from "@/lib/events";
 import { ensureWatermarked } from "@/lib/watermark";
 import { verifyAccessToken } from "@/lib/gallery-access";
+import { extFromContentType, withExt } from "@/lib/file-extension";
 import type { PhotoVariants } from "@/lib/photos";
 import type { Storage } from "@/lib/storage/types";
 import type { VideoProvider } from "@/lib/video/types";
@@ -26,6 +27,19 @@ type Deps = {
   accessToken?: (galleryId: string) => string | undefined;
   now?: Date;
 };
+
+/**
+ * Extension of a photo original: stored on processing; older media fall back
+ * to the content type the upload was stored with.
+ */
+export async function photoOriginalExt(
+  storage: Storage,
+  row: { originalKey: string | null; originalExt: string | null },
+) {
+  if (row.originalExt) return row.originalExt;
+  if (!row.originalKey) return null;
+  return extFromContentType((await storage.head(row.originalKey))?.contentType);
+}
 
 /**
  * The gallery behind a public slug, if the visitor may see it: published, not
@@ -58,6 +72,29 @@ export async function findVisibleGallery(
     return null;
   }
   return gallery;
+}
+
+/** 1-based number of a medium among the gallery's ready photos (or videos). */
+async function positionOf(
+  db: Db,
+  gallery: { id: string; accountId: string },
+  mediaId: string,
+  type: "photo" | "video",
+) {
+  const siblings = await db
+    .select({ id: media.id })
+    .from(galleryMedia)
+    .innerJoin(media, eq(media.id, galleryMedia.mediaId))
+    .where(
+      and(
+        eq(galleryMedia.accountId, gallery.accountId),
+        eq(galleryMedia.galleryId, gallery.id),
+        eq(media.type, type),
+        eq(media.processingStatus, "ready"),
+      ),
+    )
+    .orderBy(asc(galleryMedia.position), asc(media.createdAt));
+  return siblings.findIndex((m) => m.id === mediaId) + 1;
 }
 
 /**
@@ -104,9 +141,13 @@ export async function resolvePhotoDownload(
     ) {
       return { ok: false, reason: "forbidden" };
     }
+    const n = await positionOf(deps.db, gallery, row.media.id, "video");
     const url = deps.video.signOriginalUrl(
       row.media.bunnyVideoId,
       VIDEO_DOWNLOAD_URL_TTL_SECONDS,
+      {
+        downloadName: `${gallery.slug}-video-${n}.${row.media.originalExt ?? "mp4"}`,
+      },
     );
     await recordEvent(deps.db, gallery, "download", row.media.id);
     return { ok: true, url };
@@ -117,16 +158,17 @@ export async function resolvePhotoDownload(
   }
 
   let key: string | null;
-  let ext = "";
+  let ext: string | null;
   if (input.size === "original") {
     key = row.media.originalKey;
+    ext = await photoOriginalExt(deps.storage, row.media);
   } else {
     const [nominal, largest] =
       Object.entries(row.media.variants as PhotoVariants).sort(
         ([a], [b]) => Number(b) - Number(a),
       )[0] ?? [];
     key = largest?.key ?? null;
-    ext = ".webp";
+    ext = "webp";
     if (key && gallery.watermarkEnabled) {
       const stamped = await ensureWatermarked(deps, {
         accountId: gallery.accountId,
@@ -138,23 +180,10 @@ export async function resolvePhotoDownload(
   }
   if (!key) return { ok: false, reason: "not_found" };
 
-  const siblings = await deps.db
-    .select({ id: media.id })
-    .from(galleryMedia)
-    .innerJoin(media, eq(media.id, galleryMedia.mediaId))
-    .where(
-      and(
-        eq(galleryMedia.accountId, gallery.accountId),
-        eq(galleryMedia.galleryId, gallery.id),
-        eq(media.type, "photo"),
-        eq(media.processingStatus, "ready"),
-      ),
-    )
-    .orderBy(asc(galleryMedia.position), asc(media.createdAt));
-  const n = siblings.findIndex((m) => m.id === row.media.id) + 1;
+  const n = await positionOf(deps.db, gallery, row.media.id, "photo");
   const suffix = input.size === "original" ? "-original" : "";
   const url = await deps.storage.signGet(key, DOWNLOAD_URL_TTL_SECONDS, {
-    downloadName: `${gallery.slug}-${n}${suffix}${ext}`,
+    downloadName: withExt(`${gallery.slug}-${n}${suffix}`, ext),
   });
   await recordEvent(deps.db, gallery, "download", row.media.id);
   return { ok: true, url };

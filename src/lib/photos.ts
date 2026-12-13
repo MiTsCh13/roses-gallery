@@ -2,6 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import exifr from "exifr";
 import sharp from "sharp";
 
+import { extFromFormat } from "@/lib/file-extension";
 import type { Db } from "@/db";
 import { accounts, media } from "@/db/schema";
 import { derivativeKey, type Storage } from "@/lib/storage/types";
@@ -90,6 +91,7 @@ export async function processPhoto(
         .set({
           processingStatus: "ready",
           variants,
+          originalExt: extFromFormat(meta.format),
           width,
           height,
           takenAt,

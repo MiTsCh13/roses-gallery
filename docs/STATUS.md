@@ -25,7 +25,14 @@
 | M11 | Überarbeitung Dashboard & Galerie-Editor | ✅ fertig (Schritte 1–8 + Migration 0015; optionale Reste unten) |
 | W1 | Marketing-Website (Landing Page, Preise, Blog, SEO) | ✅ fertig (live abgenommen 2026-11-23; Blog-Freigabe D-153 offen) |
 | B1 | Fehler aus dem Beta-Test (Mail, Galerie-Seite, Bibliothek, Galerie-Editor) | 🔄 Schritte 1–6 umgesetzt, Live-Nachtest offen |
+| B2 | Downloads: Dateiendungen, Favoriten-Download, ZIP ohne Größengrenze (D-170) | 🔄 in Arbeit |
 | W2 | Beta & Sichtbarkeit (Logo, Beta-Modus, Search Console, Zielgruppen-Seiten, Blog) | 🔄 geplant |
+
+## Nächste Schritte (B2, Downloads – D-170)
+
+- [x] **1. Dateiendungen** bei Einzel- und ZIP-Downloads (Originale `.jpg/.png/.tif`, Videos `.mp4/.mov …`). **Mitsch:** Bunny-Edge-Rule für Video-Dateinamen (D-170)
+- [ ] **2. Nur Favoriten/eine Liste herunterladen** (ZIP aus der eigenen Liste der Besucher:in)
+- [ ] **3. ZIP ohne Größengrenze**: große Auswahl in mehrere Teile aufteilen statt „zu groß“
 
 ## Nächste Schritte (B1, Vorrang vor W2; ein Schritt = ein PR)
 

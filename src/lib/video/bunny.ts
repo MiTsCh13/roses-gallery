@@ -139,7 +139,11 @@ export class BunnyVideoProvider implements VideoProvider {
     return `https://${host}${tokenPath}${file}?${query}`;
   }
 
-  signOriginalUrl(videoId: string, ttlSeconds: number) {
+  signOriginalUrl(
+    videoId: string,
+    ttlSeconds: number,
+    opts: { downloadName?: string } = {},
+  ) {
     const host = this.config.cdnHostname;
     if (!host) throw new Error("BUNNY_STREAM_CDN_HOSTNAME is required.");
     const expires = Math.floor(Date.now() / 1000) + ttlSeconds;
@@ -150,7 +154,12 @@ export class BunnyVideoProvider implements VideoProvider {
         `${this.config.cdnTokenKey ?? this.config.tokenKey}${path}${expires}`,
       )
       .digest("base64url");
-    return `https://${host}${path}?token=${token}&expires=${expires}`;
+    // `filename` is not part of the token; an edge rule on the pull zone turns
+    // it into `Content-Disposition: attachment` (D-170).
+    const name = opts.downloadName
+      ? `&filename=${encodeURIComponent(opts.downloadName)}`
+      : "";
+    return `https://${host}${path}?token=${token}&expires=${expires}${name}`;
   }
 
   async deleteVideo(videoId: string) {
