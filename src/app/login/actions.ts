@@ -11,13 +11,14 @@ import {
   authenticateWithPassword,
   createPasswordSession,
 } from "@/lib/account-password";
+import { authErrorFromUrl } from "@/lib/auth-result";
 import { serverEnv } from "@/lib/env";
 import { allowMagicLinkRequest } from "@/lib/login-limit";
 import { getRateLimiter } from "@/lib/rate-limit";
 
 const emailSchema = z.object({ email: z.email().max(254) });
 
-export type LoginState = { error?: "invalid_email" };
+export type LoginState = { error?: "invalid_email" | "send_failed" };
 
 export async function requestMagicLink(
   _prev: LoginState,
@@ -42,11 +43,14 @@ export async function requestMagicLink(
   if (!allowed) redirect("/login/check-email");
   // redirect: false keeps Auth.js from sending the browser to its own
   // /api/auth/verify-request route, which a client-side navigation cannot render.
-  await signIn("email", {
+  const result = await signIn("email", {
     email: parsed.data.email,
     redirect: false,
     redirectTo: "/dashboard",
   });
+  // Sending failed (e.g. Postmark rejected it): say so instead of promising
+  // a mail that never comes. The cause is logged in sendVerificationRequest.
+  if (authErrorFromUrl(result)) return { error: "send_failed" };
   redirect("/login/check-email");
 }
 

@@ -185,7 +185,8 @@
     "errors": {
       "invalid_credentials": "E-Mail-Adresse oder Passwort stimmen nicht.",
       "rate_limited": "Zu viele Versuche. Bitte warte einige Minuten.",
-      "invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein."
+      "invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+      "send_failed": "Die E-Mail mit dem Anmeldelink konnte gerade nicht verschickt werden. Bitte versuche es später noch einmal oder melde dich mit Google an."
     }
   },
   "PasswordReset": {
