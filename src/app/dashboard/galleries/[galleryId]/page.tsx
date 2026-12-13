@@ -36,6 +36,7 @@ import { listAddableMedia, listGalleryMedia } from "@/lib/library";
 import {
   removeLogoAction,
   saveWatermarkAction,
+  publishGalleryAction,
   sendDeliveryMailAction,
   setGalleryPasswordAction,
   updateGalleryAction,
@@ -79,18 +80,23 @@ async function GalleryContent({
   searchParams: Promise<{
     error?: string;
     saved?: string;
+    published?: string;
     sent?: string;
     failed?: string;
   }>;
 }) {
   await connection();
-  const [{ galleryId }, { error, saved, sent, failed }, { account }, t] =
-    await Promise.all([
-      params,
-      searchParams,
-      requireAccount(),
-      getTranslations("Galleries"),
-    ]);
+  const [
+    { galleryId },
+    { error, saved, published, sent, failed },
+    { account },
+    t,
+  ] = await Promise.all([
+    params,
+    searchParams,
+    requireAccount(),
+    getTranslations("Galleries"),
+  ]);
   if (!z.uuid().safeParse(galleryId).success) notFound();
   const tenant = tenantDb(db(), account.id);
   const gallery = await tenant.galleries.get(galleryId);
@@ -119,6 +125,10 @@ async function GalleryContent({
     hasPassword: Boolean(gallery.passwordHash),
   });
   const FORM = "gallery-form";
+  // status alone is not enough: a published gallery past its date is closed too
+  const isPublic =
+    gallery.status === "published" &&
+    !(gallery.expiresAt && gallery.expiresAt <= new Date());
   const publicPath = `/g/${gallery.slug}`;
   const coverUrl =
     gallery.coverMediaId && inGallery.some((m) => m.id === gallery.coverMediaId)
@@ -170,6 +180,17 @@ async function GalleryContent({
               </p>
               <form action={sendDeliveryMailAction} className="space-y-3">
                 <input type="hidden" name="galleryId" value={gallery.id} />
+                {!isPublic && (
+                  <label className="flex items-start gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-950">
+                    <input
+                      type="checkbox"
+                      name="publish"
+                      defaultChecked
+                      className="mt-0.5"
+                    />
+                    <span>{t("deliveryPublish")}</span>
+                  </label>
+                )}
                 <label className="block space-y-1 text-sm">
                   <span>{t("deliveryRecipients")}</span>
                   <textarea
@@ -220,6 +241,34 @@ async function GalleryContent({
             </DialogButton>
             <CopyLinkButton path={publicPath} />
           </div>
+          {!isPublic && (
+            <div
+              data-testid="draft-notice"
+              className="flex flex-col gap-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+            >
+              <p>
+                {t("draftNotice", {
+                  // published but past its expiry date counts as expired
+                  status: t(
+                    `status.${gallery.status === "published" ? "expired" : gallery.status}`,
+                  ),
+                })}
+              </p>
+              {gallery.status !== "published" && (
+                <form action={publishGalleryAction}>
+                  <input type="hidden" name="galleryId" value={gallery.id} />
+                  <Button type="submit" size="sm">
+                    {t("publishNow")}
+                  </Button>
+                </form>
+              )}
+            </div>
+          )}
+          {published && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t("publishedNow")}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {t.has(`error.${error}`)
