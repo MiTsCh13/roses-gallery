@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,10 +23,11 @@ const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("@/lib/video-upload-client", () => ({ uploadVideoFile: upVideo }));
 const reorder = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const remove = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock("@/app/dashboard/galleries/actions", () => ({
   addGalleryMediaAction: add,
   deleteGalleryMediaAction: del,
-  removeGalleryMediaAction: vi.fn(),
+  removeGalleryMediaAction: remove,
   setGalleryCoverAction: vi.fn(),
   reorderGalleryMediaAction: reorder,
 }));
@@ -35,6 +37,7 @@ import { GalleryMediaPanel } from "./gallery-media-panel";
 afterEach(() => {
   cleanup();
   reorder.mockClear();
+  add.mockClear();
 });
 
 const items = ["a", "b", "c"].map((id) => ({ id, type: "photo" as const }));
@@ -78,12 +81,138 @@ describe("GalleryMediaPanel order", () => {
     );
   });
 
-  it("disables the move buttons without a single selection", () => {
+  it("hides the actions without a selection and disables moving several", () => {
     setup();
+    expect(screen.queryByRole("button", { name: "Früher" })).toBeNull();
+    const boxes = screen.getAllByRole("checkbox");
+    fireEvent.click(boxes[0]);
+    fireEvent.click(boxes[1]);
     expect(
       (screen.getByRole("button", { name: "Früher" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
+  });
+});
+
+describe("GalleryMediaPanel selection", () => {
+  const checked = () =>
+    screen.getAllByRole("checkbox").map((b) => (b as HTMLInputElement).checked);
+
+  it("selects a range with Shift+click and removes it from the gallery", async () => {
+    setup();
+    const boxes = screen.getAllByRole("checkbox");
+    fireEvent.click(boxes[0]);
+    fireEvent.click(boxes[2], { shiftKey: true });
+    expect(checked()).toEqual([true, true, true]);
+    expect(screen.getByTestId("gallery-selection-count").textContent).toBe(
+      "3 ausgewählt",
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "3 aus Galerie entfernen" }),
+    );
+    await vi.waitFor(() =>
+      expect(remove).toHaveBeenCalledWith("g1", ["a", "b", "c"]),
+    );
+  });
+
+  it("selects all and clears again", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Alle auswählen" }));
+    expect(checked()).toEqual([true, true, true]);
+    fireEvent.click(screen.getByRole("button", { name: "Auswahl aufheben" }));
+    expect(checked()).toEqual([false, false, false]);
+  });
+
+  it("selects by clicking the thumbnail", () => {
+    setup();
+    const tile = screen
+      .getByTestId("gallery-media")
+      .querySelector("li > div") as HTMLElement;
+    fireEvent.click(tile);
+    expect(checked()).toEqual([true, false, false]);
+  });
+});
+
+describe("GalleryMediaPanel large galleries", () => {
+  it("removes more than 500 selected media in batches", async () => {
+    const many = Array.from({ length: 501 }, (_, n) => ({
+      id: `m${n}`,
+      type: "video" as const,
+    }));
+    render(
+      <NextIntlClientProvider locale="de" messages={messages}>
+        <GalleryMediaPanel
+          galleryId="g1"
+          coverMediaId={null}
+          inGallery={many}
+          addable={[]}
+        />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Alle auswählen" }));
+    remove.mockClear();
+    fireEvent.click(
+      screen.getByRole("button", { name: "501 aus Galerie entfernen" }),
+    );
+    await vi.waitFor(() => expect(remove).toHaveBeenCalledTimes(2));
+    expect(remove.mock.calls[0][1]).toHaveLength(500);
+    expect(remove.mock.calls[1][1]).toEqual(["m500"]);
+  });
+});
+
+describe("GalleryMediaPanel library picker", () => {
+  const folders = [
+    { id: "f1", name: "Trauung", parentId: null },
+    { id: "f2", name: "Leer", parentId: null },
+  ];
+  const addable = [
+    { id: "r1", type: "photo" as const, folderId: null },
+    { id: "t1", type: "photo" as const, folderId: "f1" },
+    { id: "t2", type: "video" as const, folderId: "f1" },
+  ];
+  function setupPicker() {
+    render(
+      <NextIntlClientProvider locale="de" messages={messages}>
+        <GalleryMediaPanel
+          galleryId="g1"
+          coverMediaId={null}
+          inGallery={[]}
+          addable={addable}
+          folders={folders}
+        />
+      </NextIntlClientProvider>,
+    );
+  }
+  const pickerIds = () =>
+    [...screen.getByTestId("picker-grid").querySelectorAll("li")].map(
+      (li) => li.dataset.mediaId,
+    );
+
+  it("lists only folders with addable media and navigates into them", () => {
+    setupPicker();
+    expect(screen.getByText("Aus der Bibliothek hinzufügen (3 verfügbar)"));
+    expect(pickerIds()).toEqual(["r1"]);
+    expect(screen.queryByRole("button", { name: /Leer/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Trauung/ }));
+    expect(pickerIds()).toEqual(["t1", "t2"]);
+    fireEvent.click(screen.getByRole("button", { name: "Bibliothek" }));
+    expect(pickerIds()).toEqual(["r1"]);
+  });
+
+  it("keeps the selection across folders and adds everything chosen", async () => {
+    setupPicker();
+    fireEvent.click(
+      within(screen.getByTestId("picker-grid")).getByRole("checkbox"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Trauung/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Alle auswählen" }));
+    expect(screen.getByTestId("picker-selection-count").textContent).toBe(
+      "3 ausgewählt",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "3 hinzufügen" }));
+    await vi.waitFor(() =>
+      expect(add).toHaveBeenCalledWith("g1", ["r1", "t1", "t2"]),
+    );
   });
 });
 

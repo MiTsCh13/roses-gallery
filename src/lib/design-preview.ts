@@ -1,9 +1,11 @@
 import type { GalleryViewTile } from "@/components/gallery/gallery-view";
 
 const PLACEHOLDERS = 8;
-const MAX_TILES = 24;
 
-/** Live design preview: real photos of the gallery, placeholders when empty. */
+/**
+ * Live design preview: every medium of the gallery in its order (D-169),
+ * placeholders when empty. Thumbnails load lazily in the gallery view.
+ */
 export function previewTiles(
   media: {
     id: string;
@@ -18,7 +20,7 @@ export function previewTiles(
       id: `placeholder-${n}`,
     }));
   }
-  return media.slice(0, MAX_TILES).map((m) => {
+  return media.map((m) => {
     const aspect = m.width && m.height ? m.width / m.height : undefined;
     if (m.type === "video")
       return {

@@ -272,7 +272,7 @@ export async function deleteMedia(deps: DeleteDeps, mediaIds: string[]) {
 export async function listAddableMedia(
   deps: Deps,
   galleryId: string,
-  limit = 200,
+  limit = 2000,
 ) {
   const assigned = deps.db
     .select({ id: galleryMedia.mediaId })

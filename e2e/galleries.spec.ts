@@ -114,10 +114,16 @@ test("create a gallery, edit it and add library media", async ({
   ).toHaveAttribute("data-status", "ready");
 
   await page.goto(galleryUrl);
-  await page.getByRole("button", { name: "Aus Bibliothek hinzufügen" }).click();
-  await page.getByTestId("picker-grid").getByRole("checkbox").check();
+  await expect(page.getByTestId("picker")).toContainText(
+    "Aus der Bibliothek hinzufügen (1 verfügbar)",
+  );
+  await page.getByTestId("picker-grid").getByRole("checkbox").click();
   await page.getByRole("button", { name: "1 hinzufügen" }).click();
   await expect(page.getByTestId("gallery-media").locator("li")).toHaveCount(1);
+  // added media leave the library list below
+  await expect(page.getByTestId("picker")).toContainText(
+    "schon in dieser Galerie",
+  );
 
   // Upload straight into the gallery adds the medium to it as well.
   await page.getByTestId("gallery-file-input").setInputFiles({
@@ -129,6 +135,18 @@ test("create a gallery, edit it and add library media", async ({
     page.getByTestId("gallery-uploads").locator('[data-state="done"]'),
   ).toHaveCount(1);
   await expect(page.getByTestId("gallery-media").locator("li")).toHaveCount(2);
+
+  // Mehrfachauswahl: Shift+Klick wählt den Bereich, dann aus der Galerie entfernen
+  const boxes = page.getByTestId("gallery-media").getByRole("checkbox");
+  await boxes.nth(0).click();
+  await boxes.nth(1).click({ modifiers: ["Shift"] });
+  await expect(page.getByTestId("gallery-selection-count")).toHaveText(
+    "2 ausgewählt",
+  );
+  await page.getByRole("button", { name: "Auswahl aufheben" }).click();
+  await expect(page.getByTestId("gallery-selection-count")).not.toHaveText(
+    "2 ausgewählt",
+  );
 
   await page.getByRole("link", { name: "← Alle Galerien" }).click();
   await expect(page.getByTestId("gallery-list")).toContainText(
