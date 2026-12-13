@@ -89,6 +89,42 @@ describe("loadPublicGallery", () => {
     expect(await loadPublicGallery({ db, storage }, "future")).not.toBeNull();
   });
 
+  it("lets the owner preview a draft, but nobody else", async () => {
+    await gallery({ slug: "draft", status: "draft" });
+    await gallery({
+      slug: "locked-draft",
+      status: "draft",
+      passwordHash: hashPassword("geheim-1"),
+    });
+    const own = await loadOpen(
+      { db, storage, viewerAccountId: accountId },
+      "draft",
+    );
+    expect(own?.preview).toBe(true);
+    // the owner does not need the password for their own preview
+    const ownLocked = await loadOpen(
+      { db, storage, viewerAccountId: accountId },
+      "locked-draft",
+    );
+    expect(ownLocked?.preview).toBe(true);
+    expect(
+      await loadPublicGallery(
+        { db, storage, viewerAccountId: otherId },
+        "draft",
+      ),
+    ).toBeNull();
+    expect(await loadPublicGallery({ db, storage }, "draft")).toBeNull();
+  });
+
+  it("is no preview for a published gallery", async () => {
+    await gallery();
+    const r = await loadOpen(
+      { db, storage, viewerAccountId: accountId },
+      "anna-ben",
+    );
+    expect(r?.preview).toBe(false);
+  });
+
   it("applies the system theme and ignores another account's theme", async () => {
     const dark = SYSTEM_THEMES.find((t) => t.name === "Dunkel")!;
     await gallery({ slug: "dark", themeId: dark.id });

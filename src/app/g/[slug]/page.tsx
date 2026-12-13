@@ -18,6 +18,7 @@ import {
 import { ShareLinkButton } from "@/components/gallery/share";
 import { ZipDownload } from "@/components/gallery/zip-download";
 import { GalleryView } from "@/components/gallery/gallery-view";
+import { auth } from "@/auth";
 import { db } from "@/db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,8 +49,14 @@ async function load(params: Promise<{ slug: string }>) {
   await connection();
   const { slug } = await params;
   const jar = await cookies();
+  // the signed-in owner may preview a gallery that is not public yet
+  const session = await auth();
+  const viewerAccountId = session?.user?.secondFactorPending
+    ? undefined
+    : (session?.user?.accountId ?? undefined);
   return loadPublicGallery(
     {
+      viewerAccountId,
       db: db(),
       storage: getStorage(),
       video: getVideoProvider(),
@@ -104,8 +111,9 @@ async function GalleryContent({
     );
   }
   const { zip } = await searchParams;
-  const favorites = await loadFavorites(gallery);
-  await recordEvent(db(), gallery, "view");
+  const { preview } = gallery;
+  const favorites = preview ? EMPTY_STATE : await loadFavorites(gallery);
+  if (!preview) await recordEvent(db(), gallery, "view");
   let photoNo = 0;
   let videoNo = 0;
   const tiles = gallery.items.map((item) =>
@@ -142,6 +150,15 @@ async function GalleryContent({
   return (
     <FavoritesProvider slug={gallery.slug} initial={favorites}>
       <main className="flex-1">
+        {preview && (
+          <p
+            role="status"
+            data-testid="preview-banner"
+            className="bg-amber-100 px-6 py-3 text-center text-sm text-amber-950"
+          >
+            {t("previewBanner")}
+          </p>
+        )}
         <GalleryView
           config={gallery.config}
           title={gallery.title}
@@ -151,10 +168,12 @@ async function GalleryContent({
           coverSrcSet={gallery.coverSrcSet ?? undefined}
           tiles={tiles}
         />
-        <div className="mx-auto w-full max-w-xl px-6 pt-10">
-          <ShareLinkButton path={`/g/${encodeURIComponent(gallery.slug)}`} />
-        </div>
-        {hasPhotos && <FavoritesPanel />}
+        {!preview && (
+          <div className="mx-auto w-full max-w-xl px-6 pt-10">
+            <ShareLinkButton path={`/g/${encodeURIComponent(gallery.slug)}`} />
+          </div>
+        )}
+        {hasPhotos && !preview && <FavoritesPanel />}
         {zipSizes.length > 0 && (
           <ZipDownload slug={gallery.slug} sizes={zipSizes} result={zip} />
         )}

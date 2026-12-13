@@ -417,6 +417,10 @@
     "watermarkScale": "Größe (5–60 % der Bildbreite)",
     "watermarkSave": "Einstellungen übernehmen",
     "deliveryOpen": "An Kund:innen senden",
+    "draftNotice": "Diese Galerie ist noch nicht veröffentlicht ({status}). Kund:innen können den Link erst öffnen, wenn du sie veröffentlichst. Bis dahin zeigt der Link nur dir eine Vorschau.",
+    "publishNow": "Jetzt veröffentlichen",
+    "publishedNow": "Die Galerie ist veröffentlicht. Der Link funktioniert jetzt für deine Kund:innen.",
+    "deliveryPublish": "Galerie beim Senden veröffentlichen",
     "close": "Schließen",
     "deliveryTitle": "Galerie an Kund:innen senden",
     "deliveryHint": "Platzhalter: {titel}, {link}, {passwort_hinweis}, {fotograf}. Das Passwort selbst wird nie mitgeschickt.",
@@ -559,6 +563,9 @@
     "logoRemove": "Logo entfernen"
   },
   "PublicGallery": {
+    "previewBanner": "Vorschau: Diese Galerie ist noch nicht veröffentlicht. Nur du siehst sie, weil du angemeldet bist.",
+    "notFoundTitle": "Galerie nicht verfügbar",
+    "notFoundText": "Diese Galerie gibt es nicht, sie ist noch nicht freigegeben oder nicht mehr verfügbar. Bitte wende dich an die Person, die dir den Link geschickt hat.",
     "shareLink": "Galerie-Link teilen",
     "shareCopied": "Link kopiert.",
     "sharePhoto": "Teilen",

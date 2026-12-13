@@ -224,3 +224,20 @@ export async function setGalleryCover(
     coverMediaId: mediaId,
   });
 }
+
+/** Changes only the status, e.g. "Jetzt veröffentlichen" in the editor. */
+export async function setGalleryStatus(
+  deps: Deps,
+  galleryId: string,
+  status: "draft" | "published" | "expired" | "archived",
+) {
+  const g = await tenantDb(deps.db, deps.accountId).galleries.get(galleryId);
+  if (!g) throw new GalleryError("not_found", "Gallery not found.");
+  return updateGallery(deps, {
+    galleryId,
+    title: g.title,
+    status,
+    eventDate: g.eventDate,
+    expiresAt: g.expiresAt,
+  });
+}
