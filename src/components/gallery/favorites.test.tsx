@@ -136,18 +136,22 @@ describe("favorites UI", () => {
     await screen.findByText("Album (0)");
     expect(actions.createListAction).toHaveBeenCalledWith("anna-ben", "Album");
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Aktuelle Liste an deine:n Fotograf:in senden",
-      }),
-    );
+    // the new list and `pending` → false commit together: clicking a
+    // still-disabled button would be a no-op and the next step would hang
+    const send = screen.getByRole("button", {
+      name: "Aktuelle Liste an deine:n Fotograf:in senden",
+    });
+    expect(send).toHaveProperty("disabled", false);
+    fireEvent.click(send);
     await screen.findByText("Die Liste wurde an deine:n Fotograf:in gesendet.");
     expect(actions.sendListAction).toHaveBeenCalledWith("anna-ben", "l1");
 
     fireEvent.change(screen.getByLabelText("E-Mail-Adresse"), {
       target: { value: "paar@example.com" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Link senden" }));
+    const linkButton = screen.getByRole("button", { name: "Link senden" });
+    expect(linkButton).toHaveProperty("disabled", false);
+    fireEvent.click(linkButton);
     await screen.findByText("Wir haben dir den Link per E-Mail geschickt.");
     expect(actions.emailLinkAction).toHaveBeenCalledWith(
       "anna-ben",

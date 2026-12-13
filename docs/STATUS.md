@@ -185,6 +185,9 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ## Log
 
+### 2026-12-13 – Flaky Favoriten-Test (CI-Timeout in #148)
+- Ursache: in `FavoritesProvider.run` liefen `setState`/`setMessage` nach dem `await` außerhalb der Transition → neue Listen wurden gerendert, während `pending` noch `true` war; der nächste Klick traf einen deaktivierten Button und blieb wirkungslos (lokal unter CPU-Last 3/25 reproduziert). Fix: Updates erneut in `startTransition`; Test prüft vor jedem Klick, dass der Button aktiv ist. `asyncUtilTimeout: 5000` (Workaround für denselben Fehler) entfernt.
+
 ### 2026-12-13 – B2 Downloads (Session mit Mitsch)
 - #146 Dateiendungen (`media.original_ext`, Fallback R2-Content-Type; Video `?filename=` braucht Bunny-Edge-Rule, D-170). B2-2/3: ZIP nur einer Favoritenliste, große ZIPs in Teilen statt „zu groß“ (Migration 0020: `list_id`, `file_base`, `parts`).
 - Postmark-Fehler geklärt: Konto war im Testmodus; Freigabe erteilt, Mailversand live von Mitsch getestet (D-168 erledigt). Galerie „redcarpet-party“ war Entwurf.
@@ -213,15 +216,3 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ### 2026-11-25 – Zielgruppen-Seiten, Performance
 - `/fuer-fotografen`, `/fuer-videografen` (#122). Startseiten-FAQ korrigiert: Kund:innen können Videos nicht herunterladen (D-163). Lighthouse live: LCP-Ziel erreicht (W2-6a), Mess-Skript `scripts/lighthouse-site.sh`. Offen: D-163, D-164, D-165.
-
-### 2026-11-23 – Beta-Modus, Gendern, Blog
-- Logo A2 (#115), Blog „Galerie-Link statt Dropbox“ live, Video-Beitrag überarbeitet (#116), Beta-Modus (#117, D-159), Website-/App-Texte gegendert (D-162, Rechtstexte ausgenommen). Offen bei Mitsch: `BETA_MODE=1` setzen, Search Console (D-160), Video-Beitrag freigeben (D-153).
-
-### 2026-11-23 – Antworten Mitsch, W1 fertig, W2 geplant
-- W1-7 live abgenommen, Preise inkl. MwSt. (#112), „Passwort vergessen“ per Reset-Link (#113, D-157). www-Weiterleitung als Fallback in der App + Anleitung für Coolify. Logo gewählt: A2 (D-161). Phase 2 zurückgestellt (D-158); neuer Meilenstein W2 (Beta & Sichtbarkeit), Beta-Modus wartet auf D-159.
-
-### 2026-11-22 – M11-Rest Video in der Bibliothek (Routine, nachts)
-- W1-7 weiter blockiert (Proxy 403, D-154). Video-Vorschau und Original-Download in der Bibliothek (D-145). Veraltete M5-/M6-Reste als erledigt markiert. Offen nur noch: D-157 („Passwort vergessen“), W1-7 und Freigaben D-147/D-153/D-155/D-156.
-
-### 2026-11-22 – M11-Reste (Routine, abends)
-- W1-7 weiter blockiert (Proxy 403 für `roses-gallery.app`, D-154). Daher optionale M11-Reste: E2E „Als Titelbild“ (#108), Favoritenlisten im Galerie-Editor + CSV-Export (#109), Wasserzeichen-Standard ins Profil (#110). Neu: D-157 („Passwort vergessen“).
