@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  startTransition,
   useState,
   useTransition,
   type ReactNode,
@@ -75,11 +76,20 @@ export function FavoritesProvider({
   const run = useCallback((fn: () => Promise<FavoritesResult>) => {
     start(async () => {
       const result = await fn();
-      // a failed call must not wipe the lists the visitor already sees
-      if (!result.code || result.code === "sent" || result.code === "link_sent")
-        setState(result.state);
-      else if (result.state.lists.length) setState(result.state);
-      setMessage(result.code ?? null);
+      // Updates after an `await` are no longer part of the transition: wrap
+      // them again so they commit together with `pending` → false. Otherwise
+      // the new lists can render while the buttons are still disabled.
+      startTransition(() => {
+        // a failed call must not wipe the lists the visitor already sees
+        if (
+          !result.code ||
+          result.code === "sent" ||
+          result.code === "link_sent"
+        )
+          setState(result.state);
+        else if (result.state.lists.length) setState(result.state);
+        setMessage(result.code ?? null);
+      });
     });
   }, []);
 
