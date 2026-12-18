@@ -45,11 +45,23 @@ export function ZipDownload({
     [],
   );
 
-  const start = async () => {
+  /** Guards against a second start while one is building. */
+  const running = useRef(false);
+  const start = async (chosenList: string | null = listId) => {
+    if (running.current) return;
+    running.current = true;
+    try {
+      await build(chosenList);
+    } finally {
+      running.current = false;
+    }
+  };
+
+  const build = async (chosenList: string | null) => {
     setPhase("building");
     setError(null);
     setPartLinks([]);
-    const started = await startZipAction(slug, size, listId ?? undefined);
+    const started = await startZipAction(slug, size, chosenList ?? undefined);
     if (!started.ok) {
       setPhase("idle");
       setError(started.reason);
@@ -86,6 +98,15 @@ export function ZipDownload({
     }
     if (!cancelled.current) setPhase("failed");
   };
+
+  // „Als ZIP herunterladen“ in the favorites panel starts the download here,
+  // with the list passed along (its state update is not rendered yet).
+  const startRef = useRef(start);
+  useEffect(() => {
+    startRef.current = start;
+  });
+  const register = fav?.registerZipStart;
+  useEffect(() => register?.((id) => void startRef.current(id)), [register]);
 
   const code = error ?? (phase === "failed" ? "failed" : result);
   const message = code
@@ -150,7 +171,7 @@ export function ZipDownload({
       </label>
       <Button
         type="button"
-        onClick={start}
+        onClick={() => void start()}
         disabled={phase === "building"}
         data-testid="zip-direct"
       >

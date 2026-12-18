@@ -56,12 +56,17 @@ describe("ZipDownload", () => {
     expect(scope.textContent).not.toContain("Leer");
   });
 
-  it("downloads only the chosen list, also from the favorites panel", async () => {
+  it("starts the list's download with one click in the favorites panel", async () => {
     zip.startZipAction.mockResolvedValue({ ok: false, reason: "empty" });
     renderZip();
     fireEvent.click(
       screen.getByRole("button", { name: "Als ZIP herunterladen" }),
     );
+    // no second click on „ZIP herunterladen“ needed (bug from the beta test)
+    await vi.waitFor(() =>
+      expect(zip.startZipAction).toHaveBeenCalledWith("anna-ben", "web", "l1"),
+    );
+    expect(zip.startZipAction).toHaveBeenCalledTimes(1);
     expect(
       (
         screen.getByRole("radio", {
@@ -69,19 +74,32 @@ describe("ZipDownload", () => {
         }) as HTMLInputElement
       ).checked,
     ).toBe(true);
-    fireEvent.click(screen.getByTestId("zip-direct"));
-    await vi.waitFor(() =>
-      expect(zip.startZipAction).toHaveBeenCalledWith("anna-ben", "web", "l1"),
-    );
-    fireEvent.click(
-      screen.getByRole("radio", { name: "Alle Fotos der Galerie" }),
-    );
+    // the outcome shows in the ZIP section
+    await screen.findByText("In dieser Auswahl gibt es noch keine Fotos.");
+  });
+
+  it("downloads the whole gallery or the chosen list from the ZIP section", async () => {
+    zip.startZipAction.mockResolvedValue({ ok: false, reason: "empty" });
+    renderZip();
     fireEvent.click(screen.getByTestId("zip-direct"));
     await vi.waitFor(() =>
       expect(zip.startZipAction).toHaveBeenLastCalledWith(
         "anna-ben",
         "web",
         undefined,
+      ),
+    );
+    // the button is disabled while a ZIP is being built
+    await screen.findByText("In dieser Auswahl gibt es noch keine Fotos.");
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Liste „Favoriten“ (2)" }),
+    );
+    fireEvent.click(screen.getByTestId("zip-direct"));
+    await vi.waitFor(() =>
+      expect(zip.startZipAction).toHaveBeenLastCalledWith(
+        "anna-ben",
+        "web",
+        "l1",
       ),
     );
   });
