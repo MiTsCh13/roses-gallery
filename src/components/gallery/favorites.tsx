@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   startTransition,
   useState,
   useTransition,
@@ -40,6 +41,10 @@ type Ctx = {
   /** List chosen for the ZIP download (D-170); null = whole gallery. */
   zipListId: string | null;
   setZipListId: (id: string | null) => void;
+  /** Chooses a list and starts its ZIP download right away. */
+  requestZip: (listId: string) => void;
+  /** The ZIP section hands over its start function; returns the cleanup. */
+  registerZipStart: (start: (listId: string) => void) => () => void;
 };
 
 const FavoritesContext = createContext<Ctx | null>(null);
@@ -63,6 +68,7 @@ export function FavoritesProvider({
   const [message, setMessage] = useState<string | null>(null);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [zipChoice, setZipListId] = useState<string | null>(null);
+  const zipStarter = useRef<((listId: string) => void) | null>(null);
   const [pending, start] = useTransition();
   // a deleted list falls back to the whole gallery
   const zipListId = state.lists.some((l) => l.id === zipChoice)
@@ -119,6 +125,16 @@ export function FavoritesProvider({
       setOnlyFavorites,
       zipListId,
       setZipListId,
+      requestZip: (listId) => {
+        setZipListId(listId);
+        zipStarter.current?.(listId);
+      },
+      registerZipStart: (start) => {
+        zipStarter.current = start;
+        return () => {
+          if (zipStarter.current === start) zipStarter.current = null;
+        };
+      },
     };
   }, [
     state,
@@ -277,7 +293,8 @@ function FavoritesPanelInner({ canDownload }: { canDownload: boolean }) {
                   type="button"
                   className="text-xs underline"
                   onClick={() => {
-                    fav.setZipListId(l.id);
+                    fav.requestZip(l.id);
+                    // progress and errors show in the ZIP section
                     document
                       .getElementById("zip-download")
                       ?.scrollIntoView?.({ behavior: "smooth" });
