@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { serverEnv } from "@/lib/env";
 import { recordEvent } from "@/lib/events";
 import { loadPublicGallery } from "@/lib/public-gallery";
+import { isSearchBot } from "@/lib/seo";
 import { getStorage } from "@/lib/storage";
 import { getVideoProvider } from "@/lib/video";
 import { accessCookieName } from "@/lib/gallery-access";
@@ -113,7 +114,8 @@ async function GalleryContent({
   const { zip } = await searchParams;
   const { preview } = gallery;
   const favorites = preview ? EMPTY_STATE : await loadFavorites(gallery);
-  if (!preview) await recordEvent(db(), gallery, "view");
+  if (!preview && !isSearchBot((await headers()).get("user-agent")))
+    await recordEvent(db(), gallery, "view");
   let photoNo = 0;
   let videoNo = 0;
   const tiles = gallery.items.map((item) =>

@@ -2,8 +2,10 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Check } from "lucide-react";
 
+import { ScreenshotSection } from "@/components/marketing/screenshots";
 import { Button } from "@/components/ui/button";
 import { listPosts } from "@/lib/blog";
+import type { ScreenshotKey } from "@/lib/screenshots";
 
 export type Audience = "photographers" | "videographers";
 
@@ -11,6 +13,11 @@ export type Audience = "photographers" | "videographers";
 export const AUDIENCE_PATHS: Record<Audience, string> = {
   photographers: "/fuer-fotografen",
   videographers: "/fuer-videografen",
+};
+
+const SHOTS: Record<Audience, ScreenshotKey[]> = {
+  photographers: ["favorites", "editor"],
+  videographers: ["videoPlayer", "galleryMobile"],
 };
 
 /** Passende Blogbeiträge; Entwürfe werden nie verlinkt. */
@@ -75,6 +82,11 @@ export async function AudiencePage({ audience }: { audience: Audience }) {
           </div>
         </div>
       </section>
+
+      <ScreenshotSection
+        title={tc("screenshotsTitle")}
+        shots={SHOTS[audience]}
+      />
 
       <section
         aria-labelledby="vorteile-titel"

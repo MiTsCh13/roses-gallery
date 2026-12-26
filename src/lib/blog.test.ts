@@ -1,13 +1,16 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import {
   BlogContentError,
+  BLOG_DIR,
   buildRss,
   getPost,
   listPosts,
   parseFrontmatter,
+  relatedPosts,
   showDrafts,
 } from "@/lib/blog";
 import { siteUrl } from "@/lib/site-url";
@@ -125,6 +128,50 @@ describe("buildRss", () => {
       );
     }
   });
+});
+
+describe("relatedPosts", () => {
+  const p = (slug: string, extra = {}) => ({
+    slug,
+    title: slug,
+    description: "d",
+    date: "2026-11-20",
+    author: "a",
+    draft: false,
+    ...extra,
+  });
+
+  it("puts wanted posts first, fills up, skips drafts and itself", () => {
+    const self = p("a", { related: ["c", "entwurf"] });
+    const all = [self, p("b"), p("c"), p("entwurf", { draft: true }), p("d")];
+    expect(relatedPosts(self, all, 2).map((x) => x.slug)).toEqual(["c", "b"]);
+    expect(relatedPosts(self, all).map((x) => x.slug)).toEqual(["c", "b", "d"]);
+  });
+});
+
+describe("content/blog", () => {
+  const posts = listPosts({ includeDrafts: true });
+  const published = posts.filter((x) => !x.draft).map((x) => x.slug);
+
+  it.each(posts.map((x) => x.slug))(
+    "%s links to 2–4 pages, one of them for an audience, none a draft",
+    (slug) => {
+      const source = readFileSync(path.join(BLOG_DIR, `${slug}.mdx`), "utf8");
+      const links = new Set(
+        [...source.matchAll(/\]\((\/[^)]*)\)/g)].map((m) => m[1]),
+      );
+      expect(links.size).toBeGreaterThanOrEqual(2);
+      expect(links.size).toBeLessThanOrEqual(4);
+      expect([...links].some((l) => l.startsWith("/fuer-"))).toBe(true);
+      const targets = [...links]
+        .filter((l) => l.startsWith("/blog/"))
+        .map((l) => l.replace("/blog/", ""));
+      for (const target of [...targets, ...(getPost(slug)?.related ?? [])]) {
+        expect(published).toContain(target);
+        expect(target).not.toBe(slug);
+      }
+    },
+  );
 });
 
 describe("siteUrl", () => {

@@ -26,7 +26,18 @@
 | W1 | Marketing-Website (Landing Page, Preise, Blog, SEO) | ✅ fertig (live abgenommen 2026-11-23; Blog-Freigabe D-153 offen) |
 | B1 | Fehler aus dem Beta-Test (Mail, Galerie-Seite, Bibliothek, Galerie-Editor) | 🔄 Schritte 1–6 umgesetzt, Live-Nachtest offen |
 | B2 | Downloads: Dateiendungen, Favoriten-Download, ZIP ohne Größengrenze (D-170) | ✅ umgesetzt (Bunny-Edge-Rule bei Mitsch) |
+| W3 | SEO-Ausbau (Phasen 1–5, Auftrag Mitsch 2026-12-26; Halt nach jeder Phase) | 🔄 Phase 1 auf Branch, wartet auf Freigabe |
 | W2 | Beta & Sichtbarkeit (Logo, Beta-Modus, Search Console, Zielgruppen-Seiten, Blog) | 🔄 geplant |
+
+## Nächste Schritte (W3, SEO-Ausbau – D-171)
+
+Kein Merge und kein Deployment ohne Freigabe von Mitsch; Halt nach jeder Phase.
+
+- [x] **1. Grundlagen**: Startseiten-Title/H1, Titles ohne Doppelpunkt, eigene Descriptions, robots.txt für Google/Bing, interne Links, „Weiterlesen“ (`related` in der Frontmatter), JSON-LD in Artikeln, Bildplätze (`lib/screenshots.ts`; echte Bilder nach `public/screenshots/` legen, `ready: true` setzen, wartet auf D-165)
+- [ ] **2. Demo-Galerie `/demo`** (Fotos/Film mit Rechten und Einverständnis von Mitsch; bis dahin Platzhalter)
+- [ ] **3. Landingpages**: Vergleiche Pic-Time/Pixieset, `/fuer-videografen` ausbauen statt neuer Video-Seite, Speicherrechner – erst Gliederungen vorlegen
+- [ ] **4. Hinweis „Erstellt mit Roses Gallery“**: erst Entwurf vorlegen
+- [ ] **5. Abschlussprüfung** inkl. Lighthouse-Vergleich. Ausgangswerte live 2026-12-25 (mobil, Median aus 3): `/` 95, LCP 2,75 s; `/fuer-fotografen` 99, LCP 1,99 s; `/blog/hochzeitsfotos-ausliefern` 99, LCP 1,96 s
 
 ## Nächste Schritte (B2, Downloads – D-170)
 
@@ -185,6 +196,9 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ## Log
 
+### 2026-12-26 – SEO-Ausbau Phase 1 (Session mit Mitsch)
+- Bestandsaufnahme und Phase 1 (D-171), siehe W3. Offen bei Mitsch: Screenshots, Demo-Material, Freigabe des Branches.
+
 ### 2026-12-20 – Blog-Entwurf Passwortschutz (Routine)
 - W2-5: Entwurf „Passwortschutz und Datenschutz bei Hochzeitsgalerien: worauf du achten solltest“ (`content/blog/passwortschutz-hochzeitsgalerie.mdx`, `draft: true`). Fakten aus dem Code (`lib/gallery-access.ts`, `lib/gallery-expiry.ts`, `lib/public-gallery.ts`, `lib/events.ts`, `lib/delivery-mail.ts`, `lib/seo.ts`, `next.config.ts`): Passwort ≥ 6 Zeichen als scrypt-Hash, 5 Versuche/10 min, Freigabe 7 Tage gemerkt, Passwortwechsel sperrt alte Freigaben, Passwort nie in der Auslieferungs-Mail, signierte URLs (Fotos 1 h, Videos 4 h), `/g/` noindex + robots, Download-Rechte je Galerie (Set-Abweichung bewusst weggelassen: im Editor nicht einstellbar), Ablauf + Erinnerung 7 Tage vorher, Statistik ohne Cookies/IP. Keine „DSGVO-konform“-Aussage, keine Serverstandort-Aussage (R2 = US-Anbieter, D-155). „Favoritenauswahl“ ist live (29a82fc). Nächstes Thema: 4K-Hochzeitsfilm auf dem Fernseher zeigen.
 
@@ -213,6 +227,3 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ### 2026-11-29 – Blog-Entwurf (Routine)
 - W2-5: Entwurf „Online-Galerie oder WeTransfer: Hochzeitsfotos richtig übergeben“ (`content/blog/online-galerie-oder-wetransfer.mdx`, `draft: true`), nur Live-Funktionen (Ablauf + Erinnerung, Passwort, Download-Rechte, ZIP, Wasserzeichen, Favoriten, Statistik ohne Cookies). Freigabe durch Mitsch offen (D-153). Nächstes Thema: Hochzeitsfotos richtig ausliefern (Größen/Formate).
-
-### 2026-11-25 – Kontaktformular, Impressum, Beta 5 GB
-- Beta-Speicher 5 GB (#124, D-164), Impressum ohne USt-ID (#125, D-166), Kontaktformular `/kontakt` (Mail an `LEGAL_EMAIL` mit Reply-To, Honigtopf, Rate-Limit, Datenschutz-Abschnitt 4). Ideen im Dashboard: Button „Idee einreichen“ in der Kopfzeile, Tabelle `feature_requests` (Migration 0018) + Mail an `LEGAL_EMAIL` (D-167).

@@ -48,7 +48,11 @@ async function LegalBody({ page }: { page: LegalKey }) {
 
 export async function legalMetadata(page: LegalKey): Promise<Metadata> {
   const t = await getTranslations("Legal");
-  return { title: t(`${page}.title`), alternates: { canonical: `/${page}` } };
+  return {
+    title: t(`${page}.title`),
+    description: t(`${page}.metaDescription`),
+    alternates: { canonical: `/${page}` },
+  };
 }
 
 export async function LegalPage({ page }: { page: LegalKey }) {
