@@ -4,8 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { getPost, listPosts } from "@/lib/blog";
+import { getPost, listPosts, relatedPosts } from "@/lib/blog";
 import { formatPostDate } from "@/lib/format";
+import { buildPostStructuredData, jsonLd, SITE_NAME } from "@/lib/seo";
+import { siteUrl } from "@/lib/site-url";
 
 // Unbekannte Slugs (und Entwürfe in Produktion) liefern 404 über getPost.
 // Ohne veröffentlichten Beitrag braucht der Build trotzdem einen Pfad;
@@ -48,8 +50,20 @@ export default async function BlogPostPage({
   const { default: Content } = await import(
     `../../../../../content/blog/${post.slug}.mdx`
   );
+  const related = relatedPosts(post, listPosts({ includeDrafts: false }));
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-16 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            buildPostStructuredData(siteUrl(), post, {
+              home: SITE_NAME,
+              blog: t("title"),
+            }),
+          ),
+        }}
+      />
       <article>
         <header>
           <h1 className="font-display text-4xl font-semibold tracking-tight text-primary">
@@ -77,6 +91,31 @@ export default async function BlogPostPage({
           <Content />
         </div>
       </article>
+      {related.length > 0 && (
+        <section
+          aria-labelledby="weiterlesen-titel"
+          className="mt-12 rounded-2xl border bg-card p-6"
+        >
+          <h2
+            id="weiterlesen-titel"
+            className="font-display text-lg font-semibold"
+          >
+            {t("related")}
+          </h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {related.map((p) => (
+              <li key={p.slug}>
+                <Link
+                  href={`/blog/${p.slug}`}
+                  className="text-primary underline-offset-2 hover:underline"
+                >
+                  {p.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Link href="/blog" className="mt-12 inline-block text-sm underline">
         {t("back")}
       </Link>

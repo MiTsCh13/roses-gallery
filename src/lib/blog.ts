@@ -22,6 +22,8 @@ export const frontmatterSchema = z
       .string()
       .regex(/^\/[^\s]+$/, "cover muss ein Pfad unter /public sein")
       .optional(),
+    /** Slugs für „Weiterlesen“; ohne Angabe die neuesten Beiträge. */
+    related: z.array(z.string().regex(SLUG)).max(3).optional(),
   })
   .strict();
 
@@ -103,6 +105,19 @@ export function getPost(
 ): PostMeta | null {
   if (!SLUG.test(slug)) return null;
   return listPosts(options).find((p) => p.slug === slug) ?? null;
+}
+
+/** „Weiterlesen“: gewünschte Beiträge, aufgefüllt mit den neuesten. */
+export function relatedPosts(
+  post: PostMeta,
+  posts: PostMeta[],
+  count = 3,
+): PostMeta[] {
+  const others = posts.filter((p) => p.slug !== post.slug && !p.draft);
+  const wanted = (post.related ?? [])
+    .map((slug) => others.find((p) => p.slug === slug))
+    .filter((p) => p !== undefined);
+  return [...new Set([...wanted, ...others])].slice(0, count);
 }
 
 const escapeXml = (value: string) =>

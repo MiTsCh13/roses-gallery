@@ -4,9 +4,9 @@
     "description": "Gebrandete Foto- und Video-Galerien für Hochzeitsfotograf:innen und -videograf:innen."
   },
   "HomePage": {
-    "title": "Roses Gallery",
-    "eyebrow": "Für Hochzeitsfotograf:innen und -videograf:innen",
-    "tagline": "Foto- und Video-Galerien für deine Hochzeitskund:innen – gebrandet, in 4K und auf Servern in Deutschland.",
+    "title": "Hochzeitsfotos und -videos in deiner eigenen Galerie ausliefern",
+    "eyebrow": "Roses Gallery für Hochzeitsfotos und -filme",
+    "tagline": "Foto- und Video-Galerien für deine Hochzeitskund:innen – gebrandet, mit Videos in bis zu 4K und App-Servern in Deutschland.",
     "cta": "Kostenlos starten",
     "secondaryCta": "Funktionen ansehen",
     "highlights": [
@@ -34,7 +34,7 @@
       },
       {
         "title": "Datenschutz",
-        "text": "Server in Deutschland, keine Tracking-Cookies und eine Statistik ohne Besucherprofile. Alle Dienstleister stehen offen in der Datenschutzerklärung."
+        "text": "App-Server in Deutschland, keine Tracking-Cookies und eine Statistik ohne Besucherprofile. Alle Dienstleister stehen offen in der Datenschutzerklärung."
       },
       {
         "title": "0 % Provision",
@@ -76,7 +76,7 @@
       },
       {
         "q": "Wo liegen die Daten?",
-        "a": "Die App läuft auf Servern der Hetzner Online GmbH in Deutschland, Videos liefert Bunny Stream (Slowenien) aus. Alle Dienstleister und Rechtsgrundlagen findest du in der Datenschutzerklärung."
+        "a": "Die App und ihre Datenbank laufen auf Servern der Hetzner Online GmbH in Deutschland. Fotos liegen im Objektspeicher von Cloudflare (R2), Videos bei Bunny Stream (Slowenien). Alle Dienstleister und Rechtsgrundlagen findest du in der Datenschutzerklärung."
       },
       {
         "q": "Verdient Roses Gallery an meinen Verkäufen mit?",
@@ -85,7 +85,11 @@
     ],
     "closingTitle": "Bereit für deine nächste Hochzeit?",
     "closingText": "Lege deine erste Galerie kostenlos an – in wenigen Minuten.",
-    "ogTitle": "Hochzeitsgalerien für Foto und Video"
+    "ogTitle": "Hochzeitsgalerien für Foto und Video",
+    "metaTitle": "Online-Galerie für Hochzeitsfotografen & Videografen | Roses Gallery",
+    "metaDescription": "Liefere Hochzeitsfotos und Videos in bis zu 4K in deinem eigenen Look aus. App-Server in Deutschland, 0 % Provision. Jetzt kostenlos starten.",
+    "metaDescriptionBeta": "Liefere Hochzeitsfotos und Videos in bis zu 4K in deinem eigenen Look aus. App-Server in Deutschland, 0 % Provision. Jetzt in der Beta kostenlos testen.",
+    "screenshotsTitle": "So sieht deine Galerie aus"
   },
   "Marketing": {
     "brand": "Roses Gallery",
@@ -162,7 +166,8 @@
     "rss": "RSS-Feed",
     "back": "Alle Beiträge",
     "byline": "{author} · {date}",
-    "readMore": "Weiterlesen"
+    "readMore": "Weiterlesen",
+    "related": "Weiterlesen"
   },
   "Auth": {
     "mail": {
@@ -692,7 +697,8 @@
             "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
           ]
         }
-      ]
+      ],
+      "metaDescription": "Impressum von Roses Gallery: Anbieter, Anschrift und Kontakt."
     },
     "datenschutz": {
       "title": "Datenschutzerklärung",
@@ -765,7 +771,8 @@
             "Wir passen diese Erklärung an, wenn sich Funktionen oder Rechtslage ändern. Es gilt die jeweils hier veröffentlichte Fassung."
           ]
         }
-      ]
+      ],
+      "metaDescription": "Wie Roses Gallery personenbezogene Daten verarbeitet: Zwecke, Rechtsgrundlagen, Dienstleister und deine Rechte."
     },
     "agb": {
       "title": "Allgemeine Geschäftsbedingungen",
@@ -837,7 +844,8 @@
             "Es gilt österreichisches Recht unter Ausschluss der Verweisungsnormen des internationalen Privatrechts und des UN-Kaufrechts. Gerichtsstand ist, soweit zulässig, der Sitz des Anbieters. Sollte eine Bestimmung unwirksam sein, bleibt der Vertrag im Übrigen wirksam."
           ]
         }
-      ]
+      ],
+      "metaDescription": "Allgemeine Geschäftsbedingungen für die Nutzung von Roses Gallery."
     },
     "draft": "Entwurf: Die Angaben des Anbieters sind noch nicht vollständig hinterlegt. Dieser Text ist vor dem Launch rechtlich zu prüfen."
   },
@@ -942,12 +950,13 @@
       "otherTitle": "Du arbeitest auch mit Video oder Foto?",
       "forPhotographers": "Für Fotograf:innen",
       "forVideographers": "Für Videograf:innen",
-      "navLabel": "Für wen?"
+      "navLabel": "Für Hochzeitsfotografen und Videografen",
+      "screenshotsTitle": "Ein Blick in Roses Gallery"
     },
     "photographers": {
-      "metaTitle": "Online-Galerie für Hochzeitsfotograf:innen",
-      "metaDescription": "Hochzeitsfotos als gebrandete Online-Galerie ausliefern: Favoritenauswahl für das Album, Passwortschutz, Download-Rechte, ZIP-Download und Wasserzeichen – auf Servern in Deutschland.",
-      "eyebrow": "Für Hochzeitsfotograf:innen",
+      "metaTitle": "Hochzeitsfotos online ausliefern für Hochzeitsfotografen",
+      "metaDescription": "Hochzeitsfotos als Online-Galerie in deinem Look ausliefern: Favoritenauswahl fürs Album, Passwortschutz, Download-Rechte, ZIP-Download und Wasserzeichen.",
+      "eyebrow": "Online-Galerie für Hochzeitsfotografen",
       "title": "Die Online-Galerie für deine Hochzeitsfotos",
       "intro": "Liefere Hochzeitsfotos in einer Galerie aus, die nach deinem Studio aussieht – und lass das Brautpaar seine Favoriten für das Album direkt darin auswählen.",
       "benefits": [
@@ -996,9 +1005,9 @@
       ]
     },
     "videographers": {
-      "metaTitle": "Hochzeitsvideos online an Kund:innen ausliefern",
-      "metaDescription": "Hochzeitsfilme online übergeben statt per USB-Stick: Streaming in bis zu 4K, AirPlay und Chromecast, Originaldatei bleibt erhalten – Fotos und Film in einer gebrandeten Galerie.",
-      "eyebrow": "Für Hochzeitsvideograf:innen",
+      "metaTitle": "Hochzeitsvideos online ausliefern für Videografen",
+      "metaDescription": "Hochzeitsfilme online übergeben statt per USB-Stick: Streaming in bis zu 4K, AirPlay und Chromecast, Original-Download. Fotos und Film in einer Galerie.",
+      "eyebrow": "Online-Galerie für Hochzeitsvideografen",
       "title": "Hochzeitsfilme online übergeben – in bis zu 4K",
       "intro": "Lade deinen Film einmal hoch: Das Brautpaar sieht ihn am Handy, am Laptop oder auf dem Fernseher, und deine Originaldatei bleibt erhalten.",
       "benefits": [
@@ -1076,6 +1085,29 @@
     "errors": {
       "invalid": "Bitte beschreib deine Idee mit mindestens 10 und höchstens 2000 Zeichen.",
       "rate_limited": "Du hast gerade viele Ideen geschickt – bitte versuch es später noch einmal."
+    }
+  },
+  "Screenshots": {
+    "placeholder": "Platzhalter – Screenshot folgt",
+    "galleryDesktop": {
+      "alt": "Hochzeitsgalerie in Roses Gallery am Laptop, mit Titelbild und Fotoraster",
+      "caption": "Galerie am Laptop"
+    },
+    "galleryMobile": {
+      "alt": "Dieselbe Hochzeitsgalerie am Smartphone",
+      "caption": "Galerie am Handy"
+    },
+    "favorites": {
+      "alt": "Hochzeitsgalerie mit Herzen an den Favoriten und der Favoritenliste des Brautpaars",
+      "caption": "Favoriten des Brautpaars"
+    },
+    "editor": {
+      "alt": "Galerie-Editor von Roses Gallery mit Design-Einstellungen und Vorschau",
+      "caption": "Galerie-Editor mit Vorschau"
+    },
+    "videoPlayer": {
+      "alt": "Hochzeitsfilm im Player einer Roses-Gallery-Galerie",
+      "caption": "Hochzeitsfilm in der Galerie"
     }
   }
 }

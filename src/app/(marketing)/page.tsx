@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import {
   Check,
   Download,
@@ -12,11 +13,21 @@ import {
 } from "lucide-react";
 
 import { AUDIENCE_PATHS } from "@/components/marketing/audience-page";
+import { ScreenshotSection } from "@/components/marketing/screenshots";
 import { Button } from "@/components/ui/button";
+import { isBetaMode } from "@/lib/plans";
 import { buildStructuredData, jsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("HomePage");
+  return {
+    // Nur hier: Der Standardtitel im Root-Layout gilt auch für Kundengalerien.
+    title: { absolute: t("metaTitle") },
+    description: t(isBetaMode() ? "metaDescriptionBeta" : "metaDescription"),
+    alternates: { canonical: "/" },
+  };
+}
 
 type TextBlock = { title: string; text: string };
 
@@ -43,7 +54,7 @@ export default function HomePage() {
           <p className="rounded-full bg-secondary px-4 py-1 text-sm text-secondary-foreground">
             {t("eyebrow")}
           </p>
-          <h1 className="mt-6 font-display text-5xl font-semibold tracking-tight text-primary sm:text-6xl">
+          <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight text-balance text-primary sm:text-5xl">
             {t("title")}
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
@@ -72,6 +83,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <ScreenshotSection
+        title={t("screenshotsTitle")}
+        shots={["galleryDesktop", "galleryMobile"]}
+      />
 
       <section
         id="funktionen"

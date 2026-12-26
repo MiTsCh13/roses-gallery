@@ -19,11 +19,21 @@ test("sitemap lists website pages but no app routes", async ({ request }) => {
   }
 });
 
-test("robots.txt blocks app, api, galleries and login", async ({ request }) => {
+test("robots.txt blocks app and api; only Google and Bing may read noindex pages", async ({
+  request,
+}) => {
   const text = await (await request.get("/robots.txt")).text();
-  expect(text).toContain("Allow: /");
+  const groups = text.split(/\n\s*\n/);
+  const group = (agent: string) =>
+    groups.find((g) => g.includes(`User-Agent: ${agent}\n`)) ?? "";
   for (const path of ["/dashboard", "/api", "/g/", "/login"]) {
-    expect(text).toContain(`Disallow: ${path}`);
+    expect(group("*")).toContain(`Disallow: ${path}`);
+  }
+  for (const agent of ["Googlebot", "Bingbot"]) {
+    expect(group(agent)).toContain("Disallow: /dashboard");
+    expect(group(agent)).toContain("Disallow: /api");
+    expect(group(agent)).not.toContain("Disallow: /g/");
+    expect(group(agent)).not.toContain("Disallow: /login");
   }
   expect(text).toMatch(/Sitemap: https?:\/\/\S+\/sitemap\.xml/);
 });
@@ -55,6 +65,9 @@ test("website pages carry canonical, open graph and JSON-LD", async ({
   );
 
   await page.goto("/");
+  await expect(page).toHaveTitle(
+    "Online-Galerie für Hochzeitsfotografen & Videografen | Roses Gallery",
+  );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     /^https?:\/\/[^/]+\/?$/,
@@ -118,14 +131,14 @@ test("audience pages: own title, canonical, links from home and sitemap", async 
     {
       path: "/fuer-fotografen",
       h1: "Die Online-Galerie für deine Hochzeitsfotos",
-      title: /Online-Galerie für Hochzeitsfotograf:innen/,
+      title: /Hochzeitsfotos online ausliefern für Hochzeitsfotografen/,
       link: "Für Fotograf:innen",
       other: "Für Videograf:innen",
     },
     {
       path: "/fuer-videografen",
       h1: "Hochzeitsfilme online übergeben – in bis zu 4K",
-      title: /Hochzeitsvideos online an Kund:innen ausliefern/,
+      title: /Hochzeitsvideos online ausliefern für Videografen/,
       link: "Für Videograf:innen",
       other: "Für Fotograf:innen",
     },
@@ -160,4 +173,54 @@ test("audience pages: own title, canonical, links from home and sitemap", async 
   const xml = await (await request.get("/sitemap.xml")).text();
   expect(xml).toContain("/fuer-fotografen</loc>");
   expect(xml).toContain("/fuer-videografen</loc>");
+});
+
+test("blog posts carry JSON-LD and a further reading block", async ({
+  page,
+}) => {
+  for (const slug of publishedSlugs) {
+    await page.goto(`/blog/${slug}`);
+    const ld = JSON.parse(
+      (await page
+        .locator('script[type="application/ld+json"]')
+        .textContent()) ?? "[]",
+    ) as { "@type": string }[];
+    expect(ld.map((x) => x["@type"])).toEqual([
+      "BlogPosting",
+      "BreadcrumbList",
+    ]);
+    const links = await page
+      .getByRole("region", { name: "Weiterlesen" })
+      .getByRole("link")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(links.length).toBeGreaterThan(0);
+    expect(links).not.toContain(`/blog/${slug}`);
+    for (const draft of draftSlugs) {
+      expect(links).not.toContain(`/blog/${draft}`);
+    }
+  }
+});
+
+test("website pages have one h1 and their own title and description", async ({
+  request,
+}) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    (m) => new URL(m[1]).pathname,
+  );
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
+  for (const path of paths) {
+    const html = await (await request.get(path)).text();
+    expect(html.match(/<h1[\s>]/g), path).toHaveLength(1);
+    titles.add(/<title>(.*?)<\/title>/.exec(html)?.[1] ?? "");
+    descriptions.add(
+      /<meta name="description" content="(.*?)"/.exec(html)?.[1] ?? "",
+    );
+  }
+  expect(titles.size).toBe(paths.length);
+  expect(descriptions.size).toBe(paths.length);
+  // Platzhalter für Screenshots (D-165) gehen nie live.
+  const home = await (await request.get("/")).text();
+  expect(home).not.toContain("screenshot-placeholder");
 });
