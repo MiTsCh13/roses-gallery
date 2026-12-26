@@ -35,7 +35,7 @@ Kein Merge und kein Deployment ohne Freigabe von Mitsch; Halt nach jeder Phase.
 
 - [x] **1. Grundlagen**: Startseiten-Title/H1, Titles ohne Doppelpunkt, eigene Descriptions, robots.txt für Google/Bing, interne Links, „Weiterlesen“ (`related` in der Frontmatter), JSON-LD in Artikeln, Bildplätze (`lib/screenshots.ts`; echte Bilder nach `public/screenshots/` legen, `ready: true` setzen, wartet auf D-165)
 - [~] **2. Demo-Galerie `/demo`** (D-172): gebaut mit Platzhaltern. Offen: 10 Fotos und kurzer Film von Mitsch (Rechte und Einverständnis) nach `public/demo/`, dann `DEMO_READY = true` (`lib/demo-gallery.ts`)
-- [ ] **3. Landingpages**: Vergleiche Pic-Time/Pixieset, `/fuer-videografen` ausbauen statt neuer Video-Seite, Speicherrechner – erst Gliederungen vorlegen
+- [~] **3. Landingpages**: Vergleiche Pic-Time/Pixieset, `/fuer-videografen` ausbauen statt neuer Video-Seite, Speicherrechner. Belege und Gliederungen liegen in `docs/SEO-PHASE3.md`, warten auf Freigabe
 - [ ] **4. Hinweis „Erstellt mit Roses Gallery“**: erst Entwurf vorlegen
 - [ ] **5. Abschlussprüfung** inkl. Lighthouse-Vergleich. Ausgangswerte live 2026-12-25 (mobil, Median aus 3): `/` 95, LCP 2,75 s; `/fuer-fotografen` 99, LCP 1,99 s; `/blog/hochzeitsfotos-ausliefern` 99, LCP 1,96 s
 
