@@ -104,7 +104,7 @@ describe("Lightbox", () => {
     ]);
     // the embed is not loaded before the visitor opens the tile
     expect(document.querySelector("iframe")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Film 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Film 1, 1:05" }));
     expect(screen.getByTestId("lightbox-video")).toBeTruthy();
     expect(document.querySelector("iframe")?.getAttribute("src")).toBe(
       "https://v.test/e/1",

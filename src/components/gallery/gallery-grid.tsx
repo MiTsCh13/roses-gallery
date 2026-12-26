@@ -23,6 +23,8 @@ export type GalleryViewVideo = {
   title: string;
   playUrl?: string;
   hlsUrl?: string;
+  /** Plain video file (demo gallery); no HLS, no token. */
+  fileUrl?: string;
   /** Poster frame; the gradient placeholder is shown without or if it fails. */
   posterUrl?: string;
   durationS?: number | null;
@@ -96,7 +98,12 @@ export function GalleryGrid({
                 "linear-gradient(135deg, var(--g-accent), var(--g-muted) 120%)",
               color: "var(--g-bg)",
             }}
-            aria-label={t.video.title}
+            aria-label={
+              // the visible duration belongs to the name (WCAG 2.5.3)
+              t.video.durationS != null
+                ? `${t.video.title}, ${formatDuration(t.video.durationS)}`
+                : t.video.title
+            }
           >
             {t.video.posterUrl && !brokenPosters.has(t.id) && (
               // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived URLs bypass next/image

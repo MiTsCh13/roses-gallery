@@ -45,6 +45,15 @@ describe("buildSitemap", () => {
   });
 });
 
+describe("demo gallery", () => {
+  it("is in the sitemap only once real material is in place (D-172)", () => {
+    const has = (ready: boolean) =>
+      buildSitemap(base, [], ready).some((e) => e.url === `${base}/demo`);
+    expect(has(true)).toBe(true);
+    expect(has(false)).toBe(false);
+  });
+});
+
 describe("buildRobots", () => {
   it("allows the website and blocks app, api, galleries and login", () => {
     const robots = buildRobots(base);

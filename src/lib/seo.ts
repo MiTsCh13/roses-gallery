@@ -3,6 +3,7 @@
 import type { MetadataRoute } from "next";
 
 import type { PostMeta } from "@/lib/blog";
+import { DEMO_PATH, DEMO_READY } from "@/lib/demo-gallery";
 import { PLANS, PURCHASABLE_PLAN_IDS } from "@/lib/plans";
 
 export const SITE_NAME = "Roses Gallery";
@@ -41,8 +42,10 @@ export function isSearchBot(userAgent: string | null | undefined): boolean {
 export function buildSitemap(
   base: string,
   posts: PostMeta[],
+  demoReady = DEMO_READY,
 ): MetadataRoute.Sitemap {
-  const pages = WEBSITE_PATHS.map((path) => ({
+  const paths = demoReady ? [...WEBSITE_PATHS, DEMO_PATH] : WEBSITE_PATHS;
+  const pages = paths.map((path) => ({
     url: `${base}${path === "/" ? "" : path}`,
     changeFrequency: path === "/blog" ? ("weekly" as const) : undefined,
     priority: path === "/" ? 1 : undefined,

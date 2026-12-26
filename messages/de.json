@@ -89,7 +89,8 @@
     "metaTitle": "Online-Galerie für Hochzeitsfotografen & Videografen | Roses Gallery",
     "metaDescription": "Liefere Hochzeitsfotos und Videos in bis zu 4K in deinem eigenen Look aus. App-Server in Deutschland, 0 % Provision. Jetzt kostenlos starten.",
     "metaDescriptionBeta": "Liefere Hochzeitsfotos und Videos in bis zu 4K in deinem eigenen Look aus. App-Server in Deutschland, 0 % Provision. Jetzt in der Beta kostenlos testen.",
-    "screenshotsTitle": "So sieht deine Galerie aus"
+    "screenshotsTitle": "So sieht deine Galerie aus",
+    "demoCta": "Demo-Galerie ansehen"
   },
   "Marketing": {
     "brand": "Roses Gallery",
@@ -602,7 +603,8 @@
       "empty": "Die Liste ist leer.",
       "not_found": "Das wurde nicht gefunden.",
       "rate_limited": "Zu viele Versuche. Bitte warte etwas.",
-      "no_recipient": "Die Liste kann gerade nicht zugestellt werden."
+      "no_recipient": "Die Liste kann gerade nicht zugestellt werden.",
+      "demo_sent": "Das ist eine Demo – es wurde nichts verschickt. In einer echten Galerie bekommst du als Studio die Liste jetzt per E-Mail."
     },
     "download": "Herunterladen",
     "downloadOriginal": "Original herunterladen",
@@ -1109,5 +1111,38 @@
       "alt": "Hochzeitsfilm im Player einer Roses-Gallery-Galerie",
       "caption": "Hochzeitsfilm in der Galerie"
     }
+  },
+  "Demo": {
+    "metaTitle": "Demo: Online-Galerie für Hochzeitsfotos ausprobieren",
+    "metaDescription": "Probiere eine Hochzeitsgalerie mit Fotos, Film und Favoritenauswahl direkt im Browser aus – ohne Anmeldung. So sieht dein Brautpaar deine Bilder.",
+    "title": "Probier die Hochzeitsgalerie selbst aus",
+    "intro": "So erlebt dein Brautpaar die Übergabe: Öffne Fotos in der Großansicht, starte den Film und markiere Favoriten mit dem Herz. Ohne Anmeldung, und deine Auswahl bleibt nur auf dieser Seite.",
+    "placeholderNote": "Platzhalter: Die echten Fotos und der Film folgen.",
+    "galleryTitle": "Unsere Hochzeit",
+    "listName": "Favoriten",
+    "photoAlt": "Foto {n} der Beispielgalerie",
+    "videoTitle": "Hochzeitsfilm der Beispielgalerie",
+    "moreTitle": "Was in deiner eigenen Galerie dazukommt",
+    "moreIntro": "Die Demo zeigt die Ansicht deiner Kund:innen. In deinem Konto legst du fest, wie die Galerie aussieht und wer was damit tun darf.",
+    "more": [
+      {
+        "title": "Dein Look",
+        "text": "Vier Designs als Ausgangspunkt, dazu deine Farben, Schriften, dein Logo und ein Titelbild. Die Demo nutzt das Design „Romantisch“."
+      },
+      {
+        "title": "Passwort und Ablaufdatum",
+        "text": "Schütze die Galerie mit einem Passwort und lege auf Wunsch fest, bis wann sie erreichbar ist."
+      },
+      {
+        "title": "Downloads",
+        "text": "Je Galerie: kein Download, Web-Größe oder Original – einzeln oder alle Fotos als ZIP."
+      },
+      {
+        "title": "Favoriten bei dir",
+        "text": "Schickt das Brautpaar seine Liste ab, bekommst du sie per E-Mail. Im Galerie-Editor siehst du alle Listen und exportierst sie als CSV."
+      }
+    ],
+    "photographers": "Für Fotograf:innen",
+    "videographers": "Für Videograf:innen"
   }
 }
