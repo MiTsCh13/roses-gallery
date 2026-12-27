@@ -44,7 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* no messages here: each route adds its own via <ClientMessages> */}
+        <NextIntlClientProvider messages={{}}>
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

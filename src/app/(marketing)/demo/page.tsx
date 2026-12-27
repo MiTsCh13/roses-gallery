@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Check } from "lucide-react";
 
+import { ClientMessages } from "@/components/client-messages";
 import { DemoGallery } from "@/components/marketing/demo-gallery";
 import { Button } from "@/components/ui/button";
 import {
@@ -93,18 +94,20 @@ export default async function DemoPage() {
         className="mx-auto w-full max-w-6xl px-4 sm:px-6"
       >
         <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
-          <DemoGallery
-            listName={t("listName")}
-            config={THEME.config}
-            title={t("galleryTitle")}
-            coverUrl={cover.src}
-            coverSrcSet={cover.srcSet}
-            tiles={[
-              ...photos.slice(0, VIDEO_AT),
-              film,
-              ...photos.slice(VIDEO_AT),
-            ]}
-          />
+          <ClientMessages namespaces={["PublicGallery"]}>
+            <DemoGallery
+              listName={t("listName")}
+              config={THEME.config}
+              title={t("galleryTitle")}
+              coverUrl={cover.src}
+              coverSrcSet={cover.srcSet}
+              tiles={[
+                ...photos.slice(0, VIDEO_AT),
+                film,
+                ...photos.slice(VIDEO_AT),
+              ]}
+            />
+          </ClientMessages>
         </div>
       </div>
 

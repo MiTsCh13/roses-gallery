@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -62,9 +61,9 @@ export async function LegalPage({ page }: { page: LegalKey }) {
       <h1 className="text-3xl font-semibold tracking-tight">
         {t(`${page}.title`)}
       </h1>
-      <Suspense fallback={null}>
-        <LegalBody page={page} />
-      </Suspense>
+      {/* Bewusst ohne <Suspense>: nachgestreamter Text bliebe ohne JavaScript
+          unsichtbar. Die Seiten setzen dafür `instant = false`. */}
+      <LegalBody page={page} />
       <Link href="/" className="mt-10 inline-block text-sm underline">
         {t("back")}
       </Link>

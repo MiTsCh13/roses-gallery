@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Check } from "lucide-react";
 
+import { ClientMessages } from "@/components/client-messages";
 import { PricingTable } from "@/components/marketing/pricing-table";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/format";
@@ -60,16 +61,18 @@ export default async function PricingPage() {
         </p>
       )}
       <div className="mt-10">
-        <PricingTable
-          beta={beta}
-          plans={pricingPlans()}
-          discountPercent={yearlyDiscountPercent()}
-          enterpriseAction={
-            <Suspense fallback={null}>
-              <EnterpriseContact />
-            </Suspense>
-          }
-        />
+        <ClientMessages namespaces={["Pricing", "Beta"]}>
+          <PricingTable
+            beta={beta}
+            plans={pricingPlans()}
+            discountPercent={yearlyDiscountPercent()}
+            enterpriseAction={
+              <Suspense fallback={null}>
+                <EnterpriseContact />
+              </Suspense>
+            }
+          />
+        </ClientMessages>
       </div>
       <section
         aria-labelledby="core-title"

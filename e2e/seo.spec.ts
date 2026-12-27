@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import messages from "../messages/de.json";
 import { draftSlugs, publishedSlugs } from "./blog-posts";
 
 test("sitemap lists website pages but no app routes", async ({ request }) => {
@@ -223,4 +224,24 @@ test("website pages have one h1 and their own title and description", async ({
   // Platzhalter für Screenshots (D-165) gehen nie live.
   const home = await (await request.get("/")).text();
   expect(home).not.toContain("screenshot-placeholder");
+});
+
+test("legal pages show their text without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const key of ["impressum", "datenschutz", "agb"] as const) {
+    await page.goto(`/${key}`);
+    const { sections } = messages.Legal[key];
+    await expect(
+      page.getByRole("heading", { level: 2, name: sections[0].heading }),
+    ).toBeVisible();
+  }
+  await context.close();
+});
+
+test("public pages carry only the texts they need", async ({ request }) => {
+  const start = await (await request.get("/")).text();
+  // dashboard and legal texts used to be part of every page
+  expect(start).not.toContain(messages.Galleries.watermarkOpacity);
+  expect(start).not.toContain(messages.Legal.agb.sections[0].heading);
 });

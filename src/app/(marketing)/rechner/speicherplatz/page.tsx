@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/components/client-messages";
 import { StorageCalculator } from "@/components/marketing/storage-calculator";
 import { Button } from "@/components/ui/button";
 import { isBetaMode } from "@/lib/plans";
@@ -32,7 +33,9 @@ export default async function StorageCalculatorPage() {
         <p className="mt-4 text-lg text-muted-foreground">{t("intro")}</p>
       </header>
       <div className="mt-10">
-        <StorageCalculator beta={beta} />
+        <ClientMessages namespaces={["Calculator"]}>
+          <StorageCalculator beta={beta} />
+        </ClientMessages>
       </div>
       <section aria-labelledby="hinweise-titel" className="mt-16">
         <h2
