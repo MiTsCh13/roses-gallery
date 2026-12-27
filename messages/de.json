@@ -107,7 +107,10 @@
     "footer": {
       "label": "Rechtliches und Kontakt",
       "tagline": "Roses Gallery – Foto- und Video-Galerien für Hochzeitsfotograf:innen und -videograf:innen.",
-      "contact": "Kontakt"
+      "contact": "Kontakt",
+      "calculator": "Speicherplatz-Rechner",
+      "pixieset": "Pixieset-Alternative",
+      "picTime": "Pic-Time-Alternative"
     }
   },
   "Pricing": {
@@ -157,7 +160,8 @@
       "external_download_links": "Externe Download-Links",
       "video_chapters": "Video-Kapitel"
     },
-    "landingLink": "Preise ansehen"
+    "landingLink": "Preise ansehen",
+    "calculatorLink": "Unsicher, welcher Plan passt? Speicherplatz berechnen"
   },
   "Blog": {
     "title": "Blog",
@@ -1058,8 +1062,54 @@
         {
           "q": "Können Gäste den Film auch sehen?",
           "a": "Alle, die den Galerie-Link haben – und das Passwort, falls du eines festgelegt hast."
+        },
+        {
+          "q": "Wie lange bleibt der Film online?",
+          "a": "Bis zu dem Ablaufdatum, das du für die Galerie festlegst. Ohne Datum bleibt sie erreichbar, bis du sie offline nimmst. Eine Woche vor dem Ablauf erinnert eine E-Mail das Paar daran, wenn du die Galerie per Auslieferungs-Mail verschickt hast."
+        },
+        {
+          "q": "Wie kommt der Film auf den Fernseher?",
+          "a": "Im Player lässt sich der Film per AirPlay oder Chromecast an den Fernseher senden, sofern Gerät und Browser das unterstützen. Alternativ öffnet das Paar den Galerie-Link am Laptop und schließt ihn an."
         }
-      ]
+      ],
+      "delivery": {
+        "stepsTitle": "Hochzeitsvideo online übergeben in vier Schritten",
+        "steps": [
+          {
+            "title": "Film exportieren",
+            "text": "Exportiere den fertigen Film einmal in der Qualität, die das Brautpaar behalten soll. Die Fassungen zum Streamen entstehen automatisch."
+          },
+          {
+            "title": "Hochladen",
+            "text": "Zieh die Datei in die Galerie und lass das Browserfenster offen, bis der Upload fertig ist."
+          },
+          {
+            "title": "Galerie einrichten",
+            "text": "Wähle Design und Titelbild, ergänze auf Wunsch Fotos und lege Passwort, Ablaufdatum und Download-Recht fest."
+          },
+          {
+            "title": "Link senden",
+            "text": "Veröffentliche die Galerie und verschicke den Link per Auslieferungs-Mail direkt aus Roses Gallery."
+          }
+        ],
+        "sizeTitle": "Wie groß wird dein Hochzeitsfilm?",
+        "sizeText": "Die Dateigröße hängt nur von Länge und Bitrate ab, nicht von der Auflösung. Die Bitrate stellst du beim Export in deinem Schnittprogramm ein.",
+        "length": "Filmlänge",
+        "bitrate": "{rate} Mbit/s",
+        "minutes": "{minutes} Min.",
+        "calculatorLink": "Speicherplatz für alle deine Hochzeiten berechnen",
+        "watchTitle": "Ansehen oder herunterladen?",
+        "watch": [
+          {
+            "title": "Ansehen: die Streaming-Fassung",
+            "text": "Der Player wählt laufend die Qualitätsstufe, die zur Verbindung passt. So startet der Film ohne langes Herunterladen, auch am Handy."
+          },
+          {
+            "title": "Behalten: die Originaldatei",
+            "text": "Erlaubst du Downloads im Original, lädt sich das Brautpaar genau die Datei herunter, die du hochgeladen hast. Sonst kann es den Film nur ansehen."
+          }
+        ]
+      }
     }
   },
   "Contact": {
@@ -1144,5 +1194,203 @@
     ],
     "photographers": "Für Fotograf:innen",
     "videographers": "Für Videograf:innen"
+  },
+  "Calculator": {
+    "metaTitle": "Speicherplatz-Rechner für Hochzeitsfotografen",
+    "metaDescription": "Berechne, wie viel Speicherplatz deine Hochzeitsfotos und -filme pro Jahr brauchen: mit Dateigröße, Filmlänge und Bitrate, Rechenweg und passendem Plan.",
+    "title": "Wie viel Speicherplatz brauchst du für deine Hochzeiten?",
+    "intro": "Trag ein, wie viele Hochzeiten du begleitest und wie groß deine Dateien sind. Der Rechner zeigt dir den Bedarf pro Jahr und den passenden Plan.",
+    "inputsTitle": "Deine Werte",
+    "exampleHint": "Die Startwerte sind ein Beispiel. Ändere sie auf deine Zahlen.",
+    "fields": {
+      "weddings": "Hochzeiten pro Jahr",
+      "photos": "Fotos pro Hochzeit",
+      "photoMb": "Dateigröße pro Foto in MB",
+      "filmMinutes": "Filmlänge pro Hochzeit in Minuten",
+      "bitrateMbit": "Bitrate des Films in Mbit/s"
+    },
+    "resultTitle": "Dein Speicherbedarf",
+    "perYear": "pro Jahr, das sind {size} pro Hochzeit",
+    "plan": "Passender Plan: {plan} mit {storage} für {price} im Monat",
+    "planFree": "Passender Plan: {plan} mit {storage}, kostenlos",
+    "planEnterprise": "Mehr als in unsere buchbaren Pläne passt: Schreib uns für ein Enterprise-Angebot.",
+    "tight": "Das ist knapp bemessen. Plane etwas Reserve ein.",
+    "beta": "Bezahlpläne sind erst nach der Beta buchbar. In der Beta hast du kostenlos {storage}.",
+    "betaFits": "{count, plural, one {Das reicht mit deinen Werten für eine Hochzeit.} other {Das reicht mit deinen Werten für # Hochzeiten.}}",
+    "betaTooSmall": "Für eine ganze Hochzeit mit deinen Werten reicht das nicht, zum Ausprobieren mit einer Auswahl schon.",
+    "wayTitle": "Rechenweg",
+    "wayPhotos": "Fotos: {photos} × {mb} MB = {result}",
+    "wayFilm": "Film: {minutes} Min. × 60 × {bitrate} Mbit/s ÷ 8 = {result}",
+    "wayTotal": "Gesamt: {one} × {weddings} Hochzeiten = {result}",
+    "webHint": "Bei Fotos kommen die verkleinerten Web-Fassungen dazu, die für die Galerie entstehen. Sie sind hier nicht eingerechnet. Die Streaming-Fassungen von Filmen zählen nicht zu deinem Speicher.",
+    "notesTitle": "Gut zu wissen",
+    "notes": [
+      {
+        "title": "Woher kenne ich die Dateigröße?",
+        "text": "Öffne den Ordner einer fertigen Hochzeit und teile die Gesamtgröße durch die Anzahl der Fotos. Das ist genauer als ein Blick auf einzelne Bilder."
+      },
+      {
+        "title": "Woher kenne ich die Bitrate?",
+        "text": "Sie steht in den Exporteinstellungen deines Schnittprogramms. Bei fertigen Dateien rechnest du: Dateigröße in MB × 8 ÷ Länge in Sekunden."
+      },
+      {
+        "title": "Was ist mit älteren Galerien?",
+        "text": "Der Rechner zeigt den Bedarf eines Jahres. Bleiben Fotos und Filme länger in deiner Bibliothek, kommt jedes weitere Jahr dazu. Löschst du sie dort, wird der Speicher wieder frei."
+      },
+      {
+        "title": "Warum passt etwas mehr in den Plan?",
+        "text": "Kameras und Schnittprogramme rechnen meist mit 1 GB = 1.000 MB, unsere Pläne mit 1.024 MB. Der Rechner berücksichtigt das bei der Empfehlung."
+      }
+    ],
+    "pricing": "Preise ansehen",
+    "videographers": "Für Videograf:innen"
+  },
+  "Comparison": {
+    "disclosure": "Roses Gallery ist unser eigenes Produkt. Die Angaben zu {name} stammen von den offiziellen Seiten des Anbieters, Stand {date}. Zwischen uns und {name} besteht keine Verbindung.",
+    "betaNote": "Roses Gallery ist in der Beta: kostenlos, mit {beta} Speicher und unbegrenzt vielen Galerien. Unsere Bezahlpläne in der Tabelle sind erst danach buchbar.",
+    "tableTitle": "Der Vergleich im Überblick",
+    "topic": "Thema",
+    "us": "Roses Gallery",
+    "source": "Quelle",
+    "sourceLabel": "Quelle {n} zu {topic}",
+    "tableNote": "Preise von {name} in US-Dollar, wie auf der Website angegeben. Angaben können sich ändern, maßgeblich ist die Seite des Anbieters. Stand: {date}.",
+    "topics": {
+      "price": "Preis",
+      "storage": "Speicher",
+      "video": "Video",
+      "tv": "Am Fernseher",
+      "language": "Sprache",
+      "shop": "Shop",
+      "extras": "Weitere Funktionen",
+      "location": "Serverstandort"
+    },
+    "ours": {
+      "price": "Kostenloser Plan. Bezahlt pro Monat: {prices}. Im Jahresabo günstiger.",
+      "storage": "{free} im kostenlosen Plan. {storages}. Fotos und Filme teilen sich den Speicher.",
+      "video": "In jedem Plan, Streaming bis 4K. Kein Kontingent in Stunden.",
+      "tv": "AirPlay und Chromecast, sofern Gerät und Browser das unterstützen.",
+      "language": "Galerie und Dashboard auf Deutsch.",
+      "shop": "Keiner. Du kannst über Roses Gallery keine Abzüge verkaufen.",
+      "extras": "Favoritenlisten mit CSV-Export, Passwort, Ablaufdatum, Download-Rechte, Wasserzeichen und Auslieferungs-Mail.",
+      "location": "App und Datenbank in Deutschland (Hetzner). Fotos liegen bei Cloudflare R2, Videos bei Bunny Stream (Slowenien)."
+    },
+    "calculatorLink": "Speicherbedarf mit deinen Zahlen berechnen",
+    "otherBetter": "Wann {name} besser passt",
+    "weBetter": "Wann Roses Gallery besser passt",
+    "switchTitle": "Von {name} umsteigen",
+    "pricing": "Preise ansehen",
+    "moreLabel": "Weitere Seiten",
+    "photographers": "Für Fotograf:innen",
+    "videographers": "Für Videograf:innen",
+    "compareWith": "Vergleich mit {name}",
+    "pixieset": {
+      "metaTitle": "Pixieset-Alternative für Hochzeitsfotografen",
+      "metaDescription": "Pixieset und Roses Gallery im Vergleich: Preise, Speicher, Video, Shop und Serverstandort mit Quellen. Und für wen welcher Anbieter besser passt.",
+      "title": "Pixieset-Alternative für Hochzeitsfotos und -videos",
+      "intro": "Pixieset verbindet Galerien mit Shop, Website und Studio-Verwaltung. Roses Gallery konzentriert sich auf die Übergabe von Hochzeitsfotos und Filmen. Welche Lösung passt, hängt davon ab, was du neben der Galerie brauchst.",
+      "rows": {
+        "price": "Kostenloser Plan. Bezahlt pro Monat bei jährlicher Zahlung: Basic 8 $, Plus 16 $, Pro 24 $, Ultimate 40 $.",
+        "storage": "Für Fotos: Free 3 GB, Basic 10 GB, Plus 100 GB, Pro 1.000 GB, Ultimate unbegrenzt.",
+        "video": "Eigenes Kontingent: Basic 30 Minuten und Plus 1 Stunde in HD, Pro 2 Stunden und Ultimate 5 Stunden in 4K. Jede weitere Stunde 5 $ im Monat.",
+        "language": "Galerien in mehreren Sprachen, auch Deutsch.",
+        "shop": "Ja. Ohne Provision in bezahlten Plänen, 15 % im kostenlosen Plan.",
+        "extras": "Website, Studio-Verwaltung, Alben fürs Handy, E-Mail-Kampagnen, Upload von RAW-Fotos ab Pro.",
+        "location": "In der Datenschutzerklärung nicht genannt. Daten können in anderen Ländern verarbeitet werden, für den EWR mit Standardvertragsklauseln."
+      },
+      "videoTitle": "Film nach Stunden oder nach Speicherplatz",
+      "videoText": "Pixieset rechnet Videos in Stunden ab, getrennt vom Speicher für Fotos. Das ist einfach zu planen und günstig bei hohen Bitraten. Bei Roses Gallery zählt die Dateigröße: Ein Film von 10 Minuten mit 50 Mbit/s belegt {film}, eine Stunde {hour}. Dafür verteilst du den Speicher frei. Wer viele Fotos und wenig Film liefert, nutzt ihn für Fotos, und umgekehrt.",
+      "otherBetter": [
+        {
+          "title": "Du verkaufst Abzüge",
+          "text": "Der Shop ist in Pixieset eingebaut. Roses Gallery hat keinen."
+        },
+        {
+          "title": "Du suchst alles aus einer Hand",
+          "text": "Website, Studio-Verwaltung und Galerien kommen vom selben Anbieter."
+        },
+        {
+          "title": "Du brauchst sehr viel Platz für Fotos",
+          "text": "Pro bietet 1.000 GB und Ultimate unbegrenzten Fotospeicher. Auch RAW-Dateien kannst du dort ab Pro hochladen, bei uns nicht."
+        },
+        {
+          "title": "Du willst kein Beta-Produkt",
+          "text": "Roses Gallery ist neu und noch in der Beta."
+        }
+      ],
+      "weBetter": [
+        {
+          "title": "Film ist Teil deines Angebots",
+          "text": "Streaming bis 4K steckt in jedem Plan. Bei Pixieset beginnt 4K mit Pro."
+        },
+        {
+          "title": "Du arbeitest auf Deutsch",
+          "text": "Galerie, Dashboard und Mails sind auf Deutsch geschrieben."
+        },
+        {
+          "title": "Du willst in Euro zahlen",
+          "text": "Unsere Preise gelten in Euro, ohne Umrechnung."
+        },
+        {
+          "title": "Du brauchst nur die Übergabe",
+          "text": "Kein Shop, keine Website, keine Kampagnen: Du findest nur, was du für die Galerie brauchst."
+        }
+      ],
+      "switchText": "Einen automatischen Import gibt es nicht. Lade deine Originale aus deinem Archiv in Roses Gallery hoch und lege die Galerie neu an. Am einfachsten startest du mit der nächsten Hochzeit und lässt bestehende Galerien dort, wo sie sind, bis sie ablaufen."
+    },
+    "picTime": {
+      "metaTitle": "Pic-Time-Alternative für Hochzeitsfotografen",
+      "metaDescription": "Pic-Time und Roses Gallery im Vergleich: Preise, Foto- und Videospeicher, Shop, Sprache und Serverstandort mit Quellen. Und für wen was besser passt.",
+      "title": "Pic-Time-Alternative für Hochzeitsfotos und -videos",
+      "intro": "Pic-Time ist Galerie und Verkaufsplattform zugleich, mit Shop, Kampagnen und Albumdesigner. Roses Gallery ist schlanker und auf die Übergabe von Fotos und Film ausgerichtet. Hier siehst du, wo die Unterschiede liegen.",
+      "rows": {
+        "price": "Kostenloser Plan. Bezahlt pro Monat bei jährlicher Zahlung: Beginner 7 $, Professional 21 $, Advanced 42 $. Eigene Pläne für Videograf:innen: 31 $ und 65 $.",
+        "storage": "Für Fotos: Free 10 GB (nach 3 Monaten 3 GB), Beginner 20 GB, Professional 100 GB, Advanced unbegrenzt nach Nutzungsbedingungen. Videopläne: 10 und 20 GB.",
+        "video": "Bis 4K, Filme bis 90 Minuten. Eigener Speicher: Free 1 GB, Beginner 5 GB, Professional 30 GB, Advanced 60 GB. Videopläne: 1 TB und 4 TB.",
+        "tv": "AirPlay und Chromecast.",
+        "language": "Galerien in mehreren Sprachen, auch Deutsch.",
+        "shop": "Ja, mit über 30 Laboren. Provision je nach Plan auf deinen Aufschlag. In Professional und Advanced keine, wenn du Zahlungen selbst einziehst.",
+        "extras": "Marketing-Kampagnen, Albumdesigner, Slideshows und Blogs, je nach Plan. Personensuche für Kund:innen in Advanced.",
+        "location": "Server in der EU, den USA und Australien. Zugriff vom Firmensitz in Israel ist laut Datenschutzerklärung möglich."
+      },
+      "videoTitle": "Ein Speicher oder zwei",
+      "videoText": "Pic-Time trennt Fotos und Videos: Im Plan Professional sind es 100 GB für Fotos und 30 GB für Videos. Für reine Filmprojekte gibt es eigene Pläne mit sehr viel Platz. Bei Roses Gallery liegen Fotos und Filme in einem gemeinsamen Speicher. Ein Film von 10 Minuten mit 50 Mbit/s belegt {film}, der Rest bleibt für Fotos. Das hilft, wenn das Verhältnis von Foto zu Film je Hochzeit schwankt.",
+      "otherBetter": [
+        {
+          "title": "Du willst nach der Hochzeit verkaufen",
+          "text": "Shop, automatische Kampagnen und Gutscheine sind der Kern von Pic-Time. Roses Gallery hat nichts davon."
+        },
+        {
+          "title": "Du lieferst vor allem lange Filme",
+          "text": "Die Videopläne bieten 1 oder 4 TB. Unser größter buchbarer Plan hat 1 TB für alles zusammen."
+        },
+        {
+          "title": "Deine Kund:innen sollen Personen suchen können",
+          "text": "Pic-Time bietet das im Plan Advanced. Bei uns ist eine Gesichtssuche nur geplant."
+        },
+        {
+          "title": "Du ziehst mit vielen Galerien um",
+          "text": "Pic-Time bietet für bezahlte Pläne einen Umzugsservice. Bei uns lädst du selbst neu hoch."
+        }
+      ],
+      "weBetter": [
+        {
+          "title": "Du willst nur übergeben, nicht verkaufen",
+          "text": "Fotos, Film, Favoriten und Downloads, ohne Shop und Werbekampagnen rundherum."
+        },
+        {
+          "title": "Foto und Film schwanken je Auftrag",
+          "text": "Ein gemeinsamer Speicher statt zweier Kontingente, bei dem du nichts verschenkst."
+        },
+        {
+          "title": "Du arbeitest auf Deutsch und in Euro",
+          "text": "Oberfläche, Mails und Preise sind auf den deutschsprachigen Raum ausgelegt."
+        },
+        {
+          "title": "Du willst früh mitreden",
+          "text": "In der Beta kannst du Ideen direkt aus dem Dashboard schicken."
+        }
+      ],
+      "switchText": "Lade deine Originale aus deinem eigenen Archiv hoch und richte die Galerie bei uns neu ein, einen automatischen Import haben wir nicht. Favoriten und Bestellungen aus Pic-Time lassen sich nicht übernehmen. Teste den Wechsel deshalb am besten zuerst mit einer einzelnen Hochzeit."
+    }
   }
 }

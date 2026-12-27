@@ -1,6 +1,6 @@
 # SEO-Ausbau Phase 3: Belege und Gliederungen
 
-Stand der Belege: 26.12.2026, direkt auf den Seiten der Anbieter gelesen. Preise in US-Dollar wie dort angegeben. Vor Veröffentlichung noch einmal prüfen, das Datum steht dann auf der Seite.
+Freigegeben am 27.12.2026 und umgesetzt (D-173). Stand der Belege: 26.12.2026, Preise am 27.12.2026 erneut geprüft, direkt auf den Seiten der Anbieter gelesen. Preise in US-Dollar wie dort angegeben. Vor Veröffentlichung noch einmal prüfen, das Datum steht dann auf der Seite.
 
 ## Belege Pixieset (Client Gallery)
 
@@ -93,13 +93,13 @@ Ausbau von `/fuer-videografen` (URL und H1 bleiben):
 5. Beta-Hinweis (5 GB), Links zu Preisen und Zielgruppenseiten
 
 Technik: `lib/storage-calculator.ts` mit Tests, Pläne aus `lib/plans.ts`. Zu beachten:
-- Bei Fotos zählt der Code Original **plus** Web-Fassungen, bei Videos nur das Original. Der Aufschlag für Web-Fassungen wird an echten Fotos gemessen und im Rechenweg gezeigt.
+- Bei Fotos zählt der Code Original **plus** Web-Fassungen, bei Videos nur das Original. Der Aufschlag für Web-Fassungen ist noch nicht gemessen (echte Fotos fehlen); die Seite weist darauf hin, dass er fehlt.
 - Dateigrößen rechnen in MB (1.000), Pläne in GB zu 1.024³ Byte. Der Rechner vergleicht in Byte.
 - Beispiel mit den Startwerten, ohne Web-Fassungen: Fotos 7,2 GB + Film 3,75 GB = 10,95 GB pro Hochzeit, 273,75 GB pro Jahr. Das liegt knapp über Bloom (250 GB, also rund 268 GB dezimal), passend wäre Bouquet.
 - Ohne JavaScript stehen Startwerte, Ergebnis und Rechenweg im HTML.
 
 ## Offene Entscheidungen
 
-1. Gliederungen freigeben
-2. `/fuer-videografen` ausbauen statt neuer Seite
-3. Dürfen die Vergleichsseiten „Anbieter in Österreich“ nennen (steht im Impressum)?
+1. Gliederungen: freigegeben
+2. `/fuer-videografen` ausbauen statt neuer Seite: freigegeben
+3. Offen: Dürfen die Vergleichsseiten „Anbieter in Österreich“ nennen? Bis dahin steht es nicht dort.

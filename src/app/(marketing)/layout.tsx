@@ -16,6 +16,12 @@ const MARKETING_NAV = [
   { href: "/blog", key: "blog" },
 ] as const;
 
+const RESOURCE_LINKS = [
+  { href: "/rechner/speicherplatz", key: "calculator" },
+  { href: "/vergleich/pixieset-alternative", key: "pixieset" },
+  { href: "/vergleich/pic-time-alternative", key: "picTime" },
+] as const;
+
 const LEGAL_LINKS = ["impressum", "datenschutz", "agb"] as const;
 
 async function ContactLink() {
@@ -111,6 +117,13 @@ export default async function MarketingLayout({
                   {tAudience("forVideographers")}
                 </Link>
               </li>
+              {RESOURCE_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-foreground">
+                    {t(`footer.${item.key}`)}
+                  </Link>
+                </li>
+              ))}
               {LEGAL_LINKS.map((key) => (
                 <li key={key}>
                   <Link href={`/${key}`} className="hover:text-foreground">
