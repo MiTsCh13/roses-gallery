@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/components/client-messages";
 import { ContactForm } from "./contact-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +22,9 @@ export default async function ContactPage() {
       </h1>
       <p className="mt-3 text-muted-foreground">{t("intro")}</p>
       <div className="mt-8">
-        <ContactForm />
+        <ClientMessages namespaces={["Contact"]}>
+          <ContactForm />
+        </ClientMessages>
       </div>
     </main>
   );

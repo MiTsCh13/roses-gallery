@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/components/client-messages";
 import {
   FavoritesPanel,
   FavoritesProvider,
@@ -151,58 +152,62 @@ async function GalleryContent({
     photos.some((p) => p.downloads[size]),
   );
   return (
-    <FavoritesProvider slug={gallery.slug} initial={favorites}>
-      <main className="flex-1">
-        {preview && (
-          <p
-            role="status"
-            data-testid="preview-banner"
-            className="bg-amber-100 px-6 py-3 text-center text-sm text-amber-950"
-          >
-            {t("previewBanner")}
-          </p>
-        )}
-        <GalleryView
-          config={gallery.config}
-          title={gallery.title}
-          subtitle={gallery.description ?? undefined}
-          logoUrl={gallery.logoUrl ?? undefined}
-          coverUrl={gallery.coverUrl ?? undefined}
-          coverSrcSet={gallery.coverSrcSet ?? undefined}
-          tiles={tiles}
-        />
-        {!preview && (
-          <div className="mx-auto w-full max-w-xl px-6 pt-10">
-            <ShareLinkButton path={`/g/${encodeURIComponent(gallery.slug)}`} />
-          </div>
-        )}
-        {hasPhotos && !preview && (
-          <FavoritesPanel canDownload={zipSizes.length > 0} />
-        )}
-        {zipSizes.length > 0 && (
-          <ZipDownload slug={gallery.slug} sizes={zipSizes} result={zip} />
-        )}
-        {gallery.credit && (
-          <footer
-            data-testid="gallery-credit"
-            className="px-6 pt-12 pb-10 text-center text-xs text-muted-foreground"
-          >
-            {t.rich("credit", {
-              link: (chunks) => (
-                <Link
-                  href="/"
-                  rel="nofollow"
-                  prefetch={false}
-                  className="underline underline-offset-4"
-                >
-                  {chunks}
-                </Link>
-              ),
-            })}
-          </footer>
-        )}
-      </main>
-    </FavoritesProvider>
+    <ClientMessages namespaces={["PublicGallery"]}>
+      <FavoritesProvider slug={gallery.slug} initial={favorites}>
+        <main className="flex-1">
+          {preview && (
+            <p
+              role="status"
+              data-testid="preview-banner"
+              className="bg-amber-100 px-6 py-3 text-center text-sm text-amber-950"
+            >
+              {t("previewBanner")}
+            </p>
+          )}
+          <GalleryView
+            config={gallery.config}
+            title={gallery.title}
+            subtitle={gallery.description ?? undefined}
+            logoUrl={gallery.logoUrl ?? undefined}
+            coverUrl={gallery.coverUrl ?? undefined}
+            coverSrcSet={gallery.coverSrcSet ?? undefined}
+            tiles={tiles}
+          />
+          {!preview && (
+            <div className="mx-auto w-full max-w-xl px-6 pt-10">
+              <ShareLinkButton
+                path={`/g/${encodeURIComponent(gallery.slug)}`}
+              />
+            </div>
+          )}
+          {hasPhotos && !preview && (
+            <FavoritesPanel canDownload={zipSizes.length > 0} />
+          )}
+          {zipSizes.length > 0 && (
+            <ZipDownload slug={gallery.slug} sizes={zipSizes} result={zip} />
+          )}
+          {gallery.credit && (
+            <footer
+              data-testid="gallery-credit"
+              className="px-6 pt-12 pb-10 text-center text-xs text-muted-foreground"
+            >
+              {t.rich("credit", {
+                link: (chunks) => (
+                  <Link
+                    href="/"
+                    rel="nofollow"
+                    prefetch={false}
+                    className="underline underline-offset-4"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </footer>
+          )}
+        </main>
+      </FavoritesProvider>
+    </ClientMessages>
   );
 }
 
