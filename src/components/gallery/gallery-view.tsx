@@ -124,7 +124,15 @@ export function GalleryCover({
         {title}
       </Heading>
       {subtitle && (
-        <p className="mt-2 text-sm" style={{ color: "var(--g-muted)" }}>
+        <p
+          className="mt-2 text-sm"
+          // on the darkened photo the theme's muted colour is unreadable
+          style={
+            style === "full"
+              ? { color: "#fff", textShadow: "0 1px 3px rgb(0 0 0 / 0.6)" }
+              : { color: "var(--g-muted)" }
+          }
+        >
           {subtitle}
         </p>
       )}
