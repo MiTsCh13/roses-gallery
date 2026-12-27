@@ -48,6 +48,24 @@ describe("GalleryView", () => {
     }
   });
 
+  it("keeps the info text readable on a full-size cover photo", () => {
+    const infoStyle = (style: "full" | "split" | "minimal") => {
+      const theme = SYSTEM_THEMES.find((x) => x.config.cover.style === style)!;
+      const html = renderToStaticMarkup(
+        <GalleryView
+          config={theme.config}
+          title="T"
+          subtitle="Am See"
+          tiles={[]}
+        />,
+      );
+      return html.match(/<p[^>]*style="([^"]*)"[^>]*>Am See/)?.[1];
+    };
+    expect(infoStyle("full")).toContain("color:#fff");
+    expect(infoStyle("split")).toBe("color:var(--g-muted)");
+    expect(infoStyle("minimal")).toBe("color:var(--g-muted)");
+  });
+
   it("renders responsive, lazy-loaded photos with a srcset", () => {
     const html = renderToStaticMarkup(
       <GalleryView
