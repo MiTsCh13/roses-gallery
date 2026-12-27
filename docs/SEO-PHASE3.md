@@ -102,4 +102,5 @@ Technik: `lib/storage-calculator.ts` mit Tests, Pläne aus `lib/plans.ts`. Zu be
 
 1. Gliederungen: freigegeben
 2. `/fuer-videografen` ausbauen statt neuer Seite: freigegeben
-3. Offen: Dürfen die Vergleichsseiten „Anbieter in Österreich“ nennen? Bis dahin steht es nicht dort.
+3. „Anbieter aus Österreich“ auf den Vergleichsseiten: freigegeben (27.12.2026)
+4. FAQ „Verdient Roses Gallery an meinen Verkäufen mit?“ auf der Startseite: entfernt (kein Shop vorhanden)

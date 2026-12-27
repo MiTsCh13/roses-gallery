@@ -77,10 +77,6 @@
       {
         "q": "Wo liegen die Daten?",
         "a": "Die App und ihre Datenbank laufen auf Servern der Hetzner Online GmbH in Deutschland. Fotos liegen im Objektspeicher von Cloudflare (R2), Videos bei Bunny Stream (Slowenien). Alle Dienstleister und Rechtsgrundlagen findest du in der Datenschutzerklärung."
-      },
-      {
-        "q": "Verdient Roses Gallery an meinen Verkäufen mit?",
-        "a": "Nein. Es gibt keine Provision – du zahlst ausschließlich dein Abo."
       }
     ],
     "closingTitle": "Bereit für deine nächste Hochzeit?",
@@ -1246,7 +1242,7 @@
     "videographers": "Für Videograf:innen"
   },
   "Comparison": {
-    "disclosure": "Roses Gallery ist unser eigenes Produkt. Die Angaben zu {name} stammen von den offiziellen Seiten des Anbieters, Stand {date}. Zwischen uns und {name} besteht keine Verbindung.",
+    "disclosure": "Roses Gallery ist unser eigenes Produkt, wir sind ein Anbieter aus Österreich. Die Angaben zu {name} stammen von den offiziellen Seiten des Anbieters, Stand {date}. Zwischen uns und {name} besteht keine Verbindung.",
     "betaNote": "Roses Gallery ist in der Beta: kostenlos, mit {beta} Speicher und unbegrenzt vielen Galerien. Unsere Bezahlpläne in der Tabelle sind erst danach buchbar.",
     "tableTitle": "Der Vergleich im Überblick",
     "topic": "Thema",
