@@ -32,6 +32,9 @@ describe("buildSitemap", () => {
       `${base}/preise`,
       `${base}/fuer-fotografen`,
       `${base}/fuer-videografen`,
+      `${base}/rechner/speicherplatz`,
+      `${base}/vergleich/pixieset-alternative`,
+      `${base}/vergleich/pic-time-alternative`,
       `${base}/blog`,
       `${base}/kontakt`,
       `${base}/impressum`,
@@ -42,6 +45,15 @@ describe("buildSitemap", () => {
     for (const url of urls) {
       for (const p of PRIVATE_PATHS) expect(url).not.toContain(`${base}${p}`);
     }
+  });
+});
+
+describe("demo gallery", () => {
+  it("is in the sitemap only once real material is in place (D-172)", () => {
+    const has = (ready: boolean) =>
+      buildSitemap(base, [], ready).some((e) => e.url === `${base}/demo`);
+    expect(has(true)).toBe(true);
+    expect(has(false)).toBe(false);
   });
 });
 

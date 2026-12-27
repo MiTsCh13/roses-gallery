@@ -90,7 +90,19 @@ export function Lightbox({
           className="aspect-video w-full max-w-5xl"
           data-testid="lightbox-video"
         >
-          {photo.video.hlsUrl ? (
+          {photo.video.fileUrl ? (
+            <video
+              key={photo.id}
+              src={photo.video.fileUrl}
+              poster={photo.video.posterUrl}
+              title={photo.video.title}
+              controls
+              autoPlay
+              playsInline
+              className="h-full w-full"
+              data-testid="file-video"
+            />
+          ) : photo.video.hlsUrl ? (
             <HlsPlayer
               key={photo.id}
               videoId={photo.id}

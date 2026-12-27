@@ -25,6 +25,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FavoritesState } from "@/lib/favorites";
 
+/** Where favorites are kept: the server, or only this page (demo gallery). */
+export type FavoritesBackend = {
+  toggle: (mediaId: string, listId: string | null) => Promise<FavoritesResult>;
+  create: (name: string) => Promise<FavoritesResult>;
+  remove: (listId: string) => Promise<FavoritesResult>;
+  send: (listId: string) => Promise<FavoritesResult>;
+  /** Absent: the magic-link form is hidden. */
+  emailLink?: (email: string) => Promise<FavoritesResult>;
+};
+
+const serverBackend = (slug: string): FavoritesBackend => ({
+  toggle: (mediaId, listId) => toggleFavoriteAction(slug, mediaId, listId),
+  create: (name) => createListAction(slug, name),
+  remove: (listId) => deleteListAction(slug, listId),
+  send: (listId) => sendListAction(slug, listId),
+  emailLink: (email) => emailLinkAction(slug, email),
+});
+
 type Ctx = {
   state: FavoritesState;
   activeListId: string | null;
@@ -34,7 +52,9 @@ type Ctx = {
   run: (fn: () => Promise<FavoritesResult>) => void;
   pending: boolean;
   message: string | null;
-  slug: string;
+  /** Null in the demo gallery, which has no server side. */
+  slug: string | null;
+  backend: FavoritesBackend;
   /** Grid shows only the favorites of the active list. */
   onlyFavorites: boolean;
   setOnlyFavorites: (on: boolean) => void;
@@ -57,12 +77,20 @@ export function useFavorites() {
 export function FavoritesProvider({
   slug,
   initial,
+  localBackend,
   children,
 }: {
-  slug: string;
+  slug: string | null;
   initial: FavoritesState;
+  /** Required without a slug. */
+  localBackend?: FavoritesBackend;
   children: ReactNode;
 }) {
+  const backend = useMemo(() => {
+    if (localBackend) return localBackend;
+    if (slug === null) throw new Error("FavoritesProvider needs a backend");
+    return serverBackend(slug);
+  }, [localBackend, slug]);
   const [state, setState] = useState(initial);
   const [active, setActiveId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -100,12 +128,8 @@ export function FavoritesProvider({
   }, []);
 
   const toggle = useCallback(
-    (mediaId: string) =>
-      run(async () => {
-        const result = await toggleFavoriteAction(slug, mediaId, activeListId);
-        return result;
-      }),
-    [run, slug, activeListId],
+    (mediaId: string) => run(() => backend.toggle(mediaId, activeListId)),
+    [run, backend, activeListId],
   );
 
   const value = useMemo<Ctx>(() => {
@@ -121,6 +145,7 @@ export function FavoritesProvider({
       pending,
       message,
       slug,
+      backend,
       onlyFavorites,
       setOnlyFavorites,
       zipListId,
@@ -144,6 +169,7 @@ export function FavoritesProvider({
     pending,
     message,
     slug,
+    backend,
     onlyFavorites,
     zipListId,
   ]);
@@ -247,6 +273,7 @@ function FavoritesPanelInner({ canDownload }: { canDownload: boolean }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const { state, activeListId } = fav;
+  const { emailLink } = fav.backend;
   const active = state.lists.find((l) => l.id === activeListId);
 
   return (
@@ -260,7 +287,7 @@ function FavoritesPanelInner({ canDownload }: { canDownload: boolean }) {
       {fav.message && (
         <p
           role={
-            fav.message === "sent" || fav.message === "link_sent"
+            ["sent", "link_sent", "demo_sent"].includes(fav.message)
               ? "status"
               : "alert"
           }
@@ -306,7 +333,7 @@ function FavoritesPanelInner({ canDownload }: { canDownload: boolean }) {
               <button
                 type="button"
                 className="text-xs underline"
-                onClick={() => fav.run(() => deleteListAction(fav.slug, l.id))}
+                onClick={() => fav.run(() => fav.backend.remove(l.id))}
               >
                 {t("favoritesDelete")}
               </button>
@@ -320,7 +347,7 @@ function FavoritesPanelInner({ canDownload }: { canDownload: boolean }) {
           e.preventDefault();
           const value = name;
           setName("");
-          fav.run(() => createListAction(fav.slug, value));
+          fav.run(() => fav.backend.create(value));
         }}
       >
         <Input
@@ -339,36 +366,38 @@ function FavoritesPanelInner({ canDownload }: { canDownload: boolean }) {
         <Button
           type="button"
           disabled={fav.pending}
-          onClick={() => fav.run(() => sendListAction(fav.slug, active.id))}
+          onClick={() => fav.run(() => fav.backend.send(active.id))}
         >
           {t("favoritesSend")}
         </Button>
       )}
-      <form
-        className="space-y-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          fav.run(() => emailLinkAction(fav.slug, email));
-        }}
-      >
-        <p className="text-sm text-muted-foreground">
-          {state.hasEmail ? t("favoritesLinkSent") : t("favoritesLinkIntro")}
-        </p>
-        <div className="flex gap-2">
-          <Input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-label={t("favoritesEmail")}
-            placeholder={t("favoritesEmail")}
-            maxLength={254}
-            required
-          />
-          <Button type="submit" variant="outline" disabled={fav.pending}>
-            {t("favoritesLinkSubmit")}
-          </Button>
-        </div>
-      </form>
+      {emailLink && (
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            fav.run(() => emailLink(email));
+          }}
+        >
+          <p className="text-sm text-muted-foreground">
+            {state.hasEmail ? t("favoritesLinkSent") : t("favoritesLinkIntro")}
+          </p>
+          <div className="flex gap-2">
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-label={t("favoritesEmail")}
+              placeholder={t("favoritesEmail")}
+              maxLength={254}
+              required
+            />
+            <Button type="submit" variant="outline" disabled={fav.pending}>
+              {t("favoritesLinkSubmit")}
+            </Button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }

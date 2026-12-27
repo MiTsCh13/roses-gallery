@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Check } from "lucide-react";
@@ -88,6 +89,11 @@ export default async function PricingPage() {
       </section>
       <p className="mx-auto mt-6 max-w-3xl text-center text-xs text-muted-foreground">
         {t("plannedHint")} {t("currencyHint")}
+      </p>
+      <p className="mt-6 text-center text-sm">
+        <Link href="/rechner/speicherplatz" className="text-primary underline">
+          {t("calculatorLink")}
+        </Link>
       </p>
     </main>
   );

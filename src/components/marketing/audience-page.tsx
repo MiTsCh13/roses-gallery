@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Check } from "lucide-react";
 
+import { FilmDelivery } from "@/components/marketing/film-delivery";
 import { ScreenshotSection } from "@/components/marketing/screenshots";
 import { Button } from "@/components/ui/button";
 import { listPosts } from "@/lib/blog";
@@ -113,6 +114,8 @@ export async function AudiencePage({ audience }: { audience: Audience }) {
           ))}
         </ul>
       </section>
+
+      {audience === "videographers" && <FilmDelivery />}
 
       <section
         aria-labelledby="faq-titel"

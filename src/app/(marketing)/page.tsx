@@ -15,6 +15,7 @@ import {
 import { AUDIENCE_PATHS } from "@/components/marketing/audience-page";
 import { ScreenshotSection } from "@/components/marketing/screenshots";
 import { Button } from "@/components/ui/button";
+import { DEMO_PATH, DEMO_READY } from "@/lib/demo-gallery";
 import { isBetaMode } from "@/lib/plans";
 import { buildStructuredData, jsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/site-url";
@@ -78,7 +79,11 @@ export default function HomePage() {
               variant="outline"
               className="rounded-full"
             >
-              <Link href="#funktionen">{t("secondaryCta")}</Link>
+              {DEMO_READY ? (
+                <Link href={DEMO_PATH}>{t("demoCta")}</Link>
+              ) : (
+                <Link href="#funktionen">{t("secondaryCta")}</Link>
+              )}
             </Button>
           </div>
         </div>

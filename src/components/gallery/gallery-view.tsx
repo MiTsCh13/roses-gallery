@@ -16,6 +16,8 @@ export type GalleryViewProps = {
   coverSrcSet?: string;
   /** Photos and videos in gallery order. */
   tiles: GalleryViewTile[];
+  /** "h2" when the gallery is embedded in a page with its own h1. */
+  headingLevel?: "h1" | "h2";
 };
 
 /**
@@ -32,6 +34,7 @@ export function GalleryView({
   coverUrl,
   coverSrcSet,
   tiles,
+  headingLevel,
 }: GalleryViewProps) {
   return (
     <div
@@ -54,6 +57,7 @@ export function GalleryView({
         logoAlt={logoAlt}
         coverUrl={coverUrl}
         coverSrcSet={coverSrcSet}
+        headingLevel={headingLevel}
       />
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 @lg:px-8">
         <GalleryGrid layout={config.grid.layout} tiles={tiles} />
@@ -70,6 +74,7 @@ export function GalleryCover({
   logoAlt,
   coverUrl,
   coverSrcSet,
+  headingLevel: Heading = "h1",
 }: {
   style: ThemeConfig["cover"]["style"];
   title: string;
@@ -78,6 +83,7 @@ export function GalleryCover({
   logoAlt?: string;
   coverUrl?: string;
   coverSrcSet?: string;
+  headingLevel?: "h1" | "h2";
 }) {
   const image = coverUrl ? (
     // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived URLs bypass next/image
@@ -111,12 +117,12 @@ export function GalleryCover({
   ) : null;
   const heading = (
     <>
-      <h1
+      <Heading
         className="text-3xl @lg:text-5xl"
         style={{ fontFamily: "var(--g-font-heading)" }}
       >
         {title}
-      </h1>
+      </Heading>
       {subtitle && (
         <p className="mt-2 text-sm" style={{ color: "var(--g-muted)" }}>
           {subtitle}
