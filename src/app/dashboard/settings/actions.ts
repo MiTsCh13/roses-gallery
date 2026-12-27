@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { db } from "@/db";
 import { PasswordError, setAccountPassword } from "@/lib/account-password";
 import { BrandingError, removeLogo } from "@/lib/branding";
+import { saveGalleryCredit } from "@/lib/gallery-credit";
 import { saveProfile } from "@/lib/profile";
 import { requireAccount } from "@/lib/session";
 import { getStorage } from "@/lib/storage";
@@ -86,5 +87,14 @@ export async function saveAccountWatermarkAction(formData: FormData) {
       redirect("/dashboard/settings?error=watermark_invalid");
     throw e;
   }
+  redirect("/dashboard/settings?saved=1");
+}
+
+export async function saveGalleryCreditAction(formData: FormData) {
+  const { account } = await requireAccount();
+  await saveGalleryCredit(
+    { db: db(), accountId: account.id },
+    formData.get("galleryCredit") === "on",
+  );
   redirect("/dashboard/settings?saved=1");
 }

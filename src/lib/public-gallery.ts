@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, or } from "drizzle-orm";
 
 import type { Db } from "@/db";
 import { accounts, galleries, galleryMedia, media, themes } from "@/db/schema";
+import { showsGalleryCredit } from "@/lib/gallery-credit";
 import { LOGO_URL_TTL_SECONDS } from "@/lib/branding";
 import { allows } from "@/lib/download-policy";
 import { verifyAccessToken } from "@/lib/gallery-access";
@@ -41,6 +42,8 @@ export type PublicGallery = {
   locked: false;
   /** Owner preview of a gallery clients cannot open (yet); no downloads. */
   preview: boolean;
+  /** Show the "made with Roses Gallery" note (studio setting). */
+  credit: boolean;
   id: string;
   slug: string;
   accountId: string;
@@ -254,6 +257,7 @@ export async function loadPublicGallery(
   return {
     locked: false,
     preview,
+    credit: showsGalleryCredit(account?.branding),
     id: gallery.id,
     slug: gallery.slug,
     accountId,

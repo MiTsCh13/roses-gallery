@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -180,6 +181,25 @@ async function GalleryContent({
         )}
         {zipSizes.length > 0 && (
           <ZipDownload slug={gallery.slug} sizes={zipSizes} result={zip} />
+        )}
+        {gallery.credit && (
+          <footer
+            data-testid="gallery-credit"
+            className="px-6 pt-12 pb-10 text-center text-xs text-muted-foreground"
+          >
+            {t.rich("credit", {
+              link: (chunks) => (
+                <Link
+                  href="/"
+                  rel="nofollow"
+                  prefetch={false}
+                  className="underline underline-offset-4"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </footer>
         )}
       </main>
     </FavoritesProvider>

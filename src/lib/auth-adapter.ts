@@ -10,6 +10,7 @@ import {
   authVerificationTokens,
   users,
 } from "@/db/schema";
+import { NEW_ACCOUNT_BRANDING } from "@/lib/gallery-credit";
 
 function accountNameFor(user: { name?: string | null; email: string }) {
   return user.name?.trim() || user.email.split("@")[0];
@@ -32,7 +33,10 @@ export function createAuthAdapter(db: Db): Adapter {
       return db.transaction(async (tx) => {
         const [account] = await tx
           .insert(accounts)
-          .values({ name: accountNameFor({ name: data.name, email }) })
+          .values({
+            name: accountNameFor({ name: data.name, email }),
+            branding: NEW_ACCOUNT_BRANDING,
+          })
           .returning();
         const [user] = await tx
           .insert(users)
