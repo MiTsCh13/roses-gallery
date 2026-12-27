@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { hasPassword } from "@/lib/account-password";
 import { logoUrl } from "@/lib/branding";
+import { showsGalleryCredit } from "@/lib/gallery-credit";
 import { getProfile } from "@/lib/profile";
 import { requireAccount } from "@/lib/session";
 import { readWatermarkConfig } from "@/lib/watermark";
@@ -15,6 +16,7 @@ import { getStorage } from "@/lib/storage";
 import {
   removeAccountLogoAction,
   saveAccountWatermarkAction,
+  saveGalleryCreditAction,
   savePasswordAction,
   saveProfileAction,
 } from "./actions";
@@ -198,6 +200,26 @@ async function ProfileContent({
           config={readWatermarkConfig(account.branding)}
           hasLogo={Boolean(logo)}
         />
+      </section>
+
+      <section aria-labelledby="profile-credit" className="max-w-md space-y-3">
+        <h2 id="profile-credit" className="font-display text-xl font-semibold">
+          {t("credit.title")}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t("credit.intro")}</p>
+        <form action={saveGalleryCreditAction} className="space-y-3">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="galleryCredit"
+              defaultChecked={showsGalleryCredit(account.branding)}
+            />
+            {t("credit.enable")}
+          </label>
+          <Button type="submit" variant="outline">
+            {t("credit.save")}
+          </Button>
+        </form>
       </section>
     </main>
   );

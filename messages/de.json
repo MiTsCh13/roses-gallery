@@ -653,7 +653,8 @@
     "zipScopeList": "Liste „{name}“ ({count})",
     "zipParts": "Wegen der Größe besteht dein Download aus {count} ZIP-Dateien. Bitte lade alle herunter:",
     "zipPart": "Teil {n} von {count}",
-    "favoritesDownload": "Als ZIP herunterladen"
+    "favoritesDownload": "Als ZIP herunterladen",
+    "credit": "Erstellt mit <link>Roses Gallery</link>"
   },
   "Legal": {
     "back": "Zur Startseite",
@@ -897,6 +898,12 @@
     "watermark": {
       "title": "Wasserzeichen",
       "intro": "Standard für alle Galerien. Ob eine Galerie ein Wasserzeichen bekommt, schaltest du im Galerie-Editor unter „Downloads“ ein."
+    },
+    "credit": {
+      "title": "Hinweis auf Roses Gallery",
+      "intro": "Am Ende deiner Galerien steht klein „Erstellt mit Roses Gallery“ mit einem Link auf unsere Website. Gilt für alle deine Galerien.",
+      "enable": "Hinweis in meinen Galerien anzeigen",
+      "save": "Einstellung übernehmen"
     }
   },
   "GalleryEditor": {
