@@ -196,6 +196,9 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ## Log
 
+### 2026-12-28 – SEO-Bericht Dezember, Maßnahmen 1 und 2 (Session mit Mitsch)
+- Zwei PRs: (1) Beitrag „Hochzeitsfotos ausliefern“ mit Kurzantwort und Tabelle (`BlogTable` in `mdx-components.tsx`), verlinkt von Startseite und `/fuer-fotografen`; (2) Title und Description für `/preise`. Merge macht Mitsch. Offen bei Mitsch: WeTransfer-Beitrag (#161), Demo-Material.
+
 ### 2026-12-27 – Blog-Entwurf Film am Fernseher (Routine)
 - W2-5: Entwurf „4K-Hochzeitsfilm auf dem Fernseher zeigen: so klappt der Filmabend“ (`content/blog/hochzeitsfilm-auf-dem-fernseher.mdx`, `draft: true`). Fakten aus dem Code (`components/gallery/hls-player.tsx`, `cast.ts`, `lightbox.tsx`, `lib/public-gallery.ts`, `lib/download-policy.ts`): Streaming-Fassungen bis 4K, Original-Download nur bei Download-Recht „Original“ (gilt für die ganze Galerie). AirPlay/Chromecast aus unserem Player bewusst nicht versprochen: an echten Geräten ungeprüft (D-176). Freigabe durch Mitsch offen (D-153). Themenliste W2-5 ist damit leer.
 
@@ -224,6 +227,3 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 
 ### 2026-12-06 – Blog-Entwurf Größen/Formate (Routine)
 - W2-5: Entwurf „Hochzeitsfotos ausliefern: welche Größen und Formate sinnvoll sind“ (`content/blog/hochzeitsfotos-ausliefern.mdx`, `draft: true`). Fakten aus dem Code: Upload JPEG/PNG/WebP/TIFF bis 100 MB, WebP-Fassungen 400/1200/2400 px Breite (nie hochskaliert, EXIF-Drehung, ohne Metadaten), Original unverändert, Download-Rechte je Galerie, Wasserzeichen nur Web-Größe, ZIP mit Obergrenze. Freigabe durch Mitsch offen (D-153). Nächstes Thema: Favoritenauswahl mit dem Brautpaar.
-
-### 2026-11-29 – Video-Beitrag live, Abhängigkeiten
-- Mitsch hat „USB-Stick oder online“ freigegeben (#131); E2E prüfen Blog-Entwürfe jetzt dynamisch (#132). Dependabot-PRs erledigt: Actions v6/v7, Minor/Patch-Gruppe, jsdom 31, `@types/node` 22 statt 26 (#133, Dependabot ignoriert Major von `@types/node`), TypeScript 6 + postgres 4 (#134). Nach dem nächsten Deploy `/api/health`, Login, Galerie kurz prüfen.

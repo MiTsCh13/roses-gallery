@@ -23,7 +23,7 @@ const SHOTS: Record<Audience, ScreenshotKey[]> = {
 
 /** Passende Blogbeiträge; Entwürfe werden nie verlinkt. */
 const RELATED_POSTS: Record<Audience, string[]> = {
-  photographers: ["galerie-link-statt-dropbox"],
+  photographers: ["hochzeitsfotos-ausliefern", "galerie-link-statt-dropbox"],
   videographers: [
     "hochzeitsvideos-ohne-qualitaetsverlust-ausliefern",
     "galerie-link-statt-dropbox",

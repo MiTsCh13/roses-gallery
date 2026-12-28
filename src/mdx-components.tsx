@@ -2,7 +2,49 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 
 // Typografie für Blogbeiträge (kein Typography-Plugin nötig).
+/**
+ * Tabelle in Blogbeiträgen: `<BlogTable head={[…]} rows={[[…]]} />`.
+ * Die erste Spalte ist die Zeilenüberschrift. (Markdown-Tabellen bräuchten remark-gfm.)
+ */
+function BlogTable({ head, rows }: { head: string[]; rows: string[][] }) {
+  return (
+    <div
+      className="mt-6 overflow-x-auto rounded-2xl border bg-card"
+      role="region"
+      aria-label={head.join(", ")}
+      tabIndex={0}
+    >
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr className="border-b">
+            {head.map((cell) => (
+              <th key={cell} scope="col" className="p-3 font-semibold">
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([first, ...rest]) => (
+            <tr key={first} className="border-b align-top last:border-0">
+              <th scope="row" className="p-3 font-medium">
+                {first}
+              </th>
+              {rest.map((cell, i) => (
+                <td key={head[i + 1]} className="p-3">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 const components: MDXComponents = {
+  BlogTable,
   h2: (props) => (
     <h2
       className="mt-10 font-display text-2xl font-semibold tracking-tight"
