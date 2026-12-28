@@ -171,6 +171,13 @@ test("audience pages: own title, canonical, links from home and sitemap", async 
     page.locator('a[href="/blog/galerie-link-statt-dropbox"]'),
   ).toHaveCount(1);
 
+  for (const path of ["/", "/fuer-fotografen"]) {
+    await page.goto(path);
+    await expect(
+      page.locator('main a[href="/blog/hochzeitsfotos-ausliefern"]'),
+    ).toHaveCount(1);
+  }
+
   const xml = await (await request.get("/sitemap.xml")).text();
   expect(xml).toContain("/fuer-fotografen</loc>");
   expect(xml).toContain("/fuer-videografen</loc>");

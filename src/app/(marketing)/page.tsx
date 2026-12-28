@@ -15,6 +15,7 @@ import {
 import { AUDIENCE_PATHS } from "@/components/marketing/audience-page";
 import { ScreenshotSection } from "@/components/marketing/screenshots";
 import { Button } from "@/components/ui/button";
+import { listPosts } from "@/lib/blog";
 import { DEMO_PATH, DEMO_READY } from "@/lib/demo-gallery";
 import { isBetaMode } from "@/lib/plans";
 import { buildStructuredData, jsonLd } from "@/lib/seo";
@@ -30,6 +31,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** Beiträge auf der Startseite; Entwürfe werden nie verlinkt. */
+const HOME_POSTS = [
+  "hochzeitsfotos-ausliefern",
+  "favoritenauswahl-brautpaar",
+  "hochzeitsvideos-ohne-qualitaetsverlust-ausliefern",
+];
+
 type TextBlock = { title: string; text: string };
 
 const FEATURE_ICONS = [Palette, Download, Heart, Mail, ShieldCheck, PiggyBank];
@@ -42,6 +50,10 @@ export default function HomePage() {
   const features = t.raw("features") as TextBlock[];
   const steps = t.raw("steps") as TextBlock[];
   const faq = t.raw("faq") as { q: string; a: string }[];
+  const published = listPosts({ includeDrafts: false });
+  const posts = HOME_POSTS.map((slug) =>
+    published.find((p) => p.slug === slug),
+  ).filter((p) => p !== undefined);
   return (
     <main className="flex flex-1 flex-col">
       <script
@@ -206,6 +218,37 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {posts.length > 0 && (
+        <section
+          aria-labelledby="blog-titel"
+          className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6"
+        >
+          <h2
+            id="blog-titel"
+            className="text-center font-display text-3xl font-semibold tracking-tight"
+          >
+            {t("blogTitle")}
+          </h2>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+            {posts.map((post) => (
+              <li key={post.slug}>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="block h-full rounded-2xl border bg-card p-6 transition hover:border-primary/40"
+                >
+                  <span className="font-display text-lg font-semibold text-primary">
+                    {post.title}
+                  </span>
+                  <span className="mt-2 block text-sm text-muted-foreground">
+                    {post.description}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="px-4 pb-20 sm:px-6">
         <div className="mx-auto flex max-w-3xl flex-col items-center rounded-3xl bg-primary px-6 py-12 text-center text-primary-foreground">
