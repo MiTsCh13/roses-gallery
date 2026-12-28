@@ -197,7 +197,7 @@ Folgen: Stripe-Preise als Bruttopreise anlegen (D-156, nach der Beta); Original-
 ## Log
 
 ### 2026-12-28 – SEO-Bericht Dezember, Maßnahmen 1 und 2 (Session mit Mitsch)
-- Zwei PRs: (1) Beitrag „Hochzeitsfotos ausliefern“ mit Kurzantwort und Tabelle (`BlogTable` in `mdx-components.tsx`), verlinkt von Startseite und `/fuer-fotografen`; (2) Title und Description für `/preise`. Merge macht Mitsch. Offen bei Mitsch: WeTransfer-Beitrag (#161), Demo-Material.
+- Zwei PRs: (1) Beitrag „Hochzeitsfotos ausliefern“ mit Kurzantwort und Tabelle (`BlogTable` in `mdx-components.tsx`), verlinkt von Startseite und `/fuer-fotografen`; (2) Title und Description für `/preise`. Merge macht Mitsch. WeTransfer-Beitrag hat Mitsch veröffentlicht (#161). Offen bei Mitsch: Demo-Material.
 
 ### 2026-12-27 – Blog-Entwurf Film am Fernseher (Routine)
 - W2-5: Entwurf „4K-Hochzeitsfilm auf dem Fernseher zeigen: so klappt der Filmabend“ (`content/blog/hochzeitsfilm-auf-dem-fernseher.mdx`, `draft: true`). Fakten aus dem Code (`components/gallery/hls-player.tsx`, `cast.ts`, `lightbox.tsx`, `lib/public-gallery.ts`, `lib/download-policy.ts`): Streaming-Fassungen bis 4K, Original-Download nur bei Download-Recht „Original“ (gilt für die ganze Galerie). AirPlay/Chromecast aus unserem Player bewusst nicht versprochen: an echten Geräten ungeprüft (D-176). Freigabe durch Mitsch offen (D-153). Themenliste W2-5 ist damit leer.
