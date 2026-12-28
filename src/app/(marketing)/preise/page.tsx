@@ -16,8 +16,12 @@ import { pricingPlans, yearlyDiscountPercent } from "@/lib/pricing";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pricing");
   return {
-    title: t("title"),
-    description: t("intro"),
+    title: t("metaTitle"),
+    description: isBetaMode()
+      ? t("metaDescriptionBeta", {
+          storage: formatBytes(BETA_PLAN.storageBytes),
+        })
+      : t("metaDescription"),
     alternates: { canonical: "/preise" },
   };
 }

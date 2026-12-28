@@ -112,6 +112,9 @@
   },
   "Pricing": {
     "title": "Preise",
+    "metaTitle": "Preise: Online-Galerie für Hochzeitsfotografen",
+    "metaDescription": "Pläne ab 0 € für Fotos und Videos in einer Galerie. 0 % Provision, Passwortschutz und Favoritenlisten in jedem Plan. Alle Preise inklusive MwSt.",
+    "metaDescriptionBeta": "In der Beta kostenlos mit {storage} Speicher, danach Pläne ab 0 €. Fotos und Videos in einer Galerie, 0 % Provision, alle Preise inklusive MwSt.",
     "intro": "Einfache Pläne ohne Provision. Die Kernfunktionen sind in jedem Plan enthalten – du wählst nach Speicher.",
     "billingLabel": "Abrechnungszeitraum",
     "monthly": "Monatlich",
