@@ -59,7 +59,9 @@ test("website pages carry canonical, open graph and JSON-LD", async ({
   request,
 }) => {
   await page.goto("/preise");
-  await expect(page).toHaveTitle("Preise | Roses Gallery");
+  await expect(page).toHaveTitle(
+    "Preise: Online-Galerie für Hochzeitsfotografen | Roses Gallery",
+  );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     /\/preise$/,
